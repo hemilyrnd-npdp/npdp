@@ -500,6 +500,87 @@ button.thumb:hover{border-color:var(--accent)}
   .hint{display:none}
   .glabel .sub{display:none}
 }
+/* 가이드 */
+:root{--gmark:#e8590c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gmark:#ff8a4c}}
+:root[data-theme="dark"]{--gmark:#ff8a4c}
+.dd-menu a{display:flex;align-items:center;height:30px;padding:0 10px;border-radius:5px;color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap}
+.dd-menu a:hover,.dd-menu a:focus-visible{background:var(--sunk);outline:none}
+.dd.gdd .dd-btn{min-width:0;height:32px}
+.guide{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;max-width:1080px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.gtoc-in{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px}
+.gtoc .gdoc{display:block;padding:7px 10px;border-radius:7px;color:var(--muted);font-weight:600;font-size:13px;text-decoration:none}
+.gtoc .gdoc.on{background:var(--accent-soft);color:var(--accent)}
+.gtoc hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.gtoc button{text-align:left;border:0;background:none;color:var(--fg);font-size:12.5px;padding:5px 10px;border-radius:5px;cursor:pointer}
+.gtoc button:hover,.gtoc button:focus-visible{background:var(--sunk);outline:none}
+.g-art{min-width:0;max-width:780px}
+.g-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.g-top h2{font-size:22px;margin:0}
+.gver{font-size:12px;color:var(--faint)}
+.gsec{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:14px;scroll-margin-top:12px}
+.gsec h3{font-size:16px;margin:0 0 10px}
+.gsec p,.gsec li{font-size:13.5px;line-height:1.65}
+.gsec ul{padding-left:18px;margin:6px 0}
+.gsec a{color:var(--accent);font-weight:600}
+.gnote{background:var(--accent-soft);border-radius:7px;padding:9px 12px;margin:10px 0 0}
+.gm{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--gmark);color:#fff;font:700 12px/1 var(--f-num);font-style:normal;box-shadow:0 0 0 2px var(--surface)}
+.gsteps{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+.gstep{display:flex;gap:10px;align-items:flex-start}
+.gstep b{font-size:13.5px}.gstep p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.gtable{overflow-x:auto;margin-top:12px}
+.gtable table{border-collapse:collapse;width:100%;font-size:13px}
+.gtable td,.gtable th{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.gtable th{color:var(--muted);font-weight:600;font-size:12px}
+.gtable td:first-child{white-space:nowrap;width:1%}
+/* 예시 화면 (샘플 데이터) */
+.gx{border:1px solid var(--line-strong);border-radius:9px;background:var(--bg);padding:10px;margin:10px 0 4px;font-size:12px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.gx .sp{flex:1}
+.gx small{display:block;color:var(--faint);font-size:11px}
+.gx-bar,.gx-tabs,.gx-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gx-b{border:1px solid var(--line-strong);border-radius:6px;padding:3px 9px;background:var(--surface);white-space:nowrap}
+.gx-b.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gx-b.warn{background:#f5a623;color:#1d2420;border-color:#f5a623}
+.gx-b.out{outline:2px solid var(--gmark);outline-offset:1px}
+.gx-chip{border:1px solid var(--line-strong);border-radius:6px;padding:1px 7px;font-size:11px}
+.gx-tabs span:not(.gx-b):not(.gm){padding:3px 8px;color:var(--muted)}
+.gx-tabs .on{color:var(--fg);font-weight:600;border-bottom:2px solid var(--accent)}
+.gx-row{display:grid;grid-template-columns:34px 92px minmax(110px,1.4fr) 56px 56px minmax(110px,1.2fr);gap:8px;align-items:center;background:var(--surface);border-radius:6px;padding:6px 8px;min-width:520px;position:relative}
+.gx-row.head{background:none;color:var(--muted);font-size:11px;padding:0 8px}
+.gx-d{font-style:normal;background:#f6d2cf;color:#9b2620;border-radius:999px;padding:1px 7px;font-weight:600}
+.gx-gantt{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center}
+.gx-gantt .lbl{color:var(--muted)}
+.gx-gantt .trk{position:relative;height:26px;background:var(--surface);border-radius:5px;display:flex;align-items:center;padding-left:40px;gap:8px}
+.gx-gantt .bar{position:relative;background:#e9c9d6;color:#5c1f38;border:1px solid #b9718f;border-radius:4px;padding:1px 10px;font-size:11px}
+.gx-gantt .bar .dot{position:absolute;right:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#e0a100}
+.gx-gantt .empty-hint{color:var(--faint);font-size:11px;border:1px dashed var(--line-strong);border-radius:4px;padding:1px 10px}
+.gx-dlg,.gx-form{max-width:460px;background:var(--surface)}
+.gx-lab{color:var(--muted);font-size:11px}
+.gx-opt{display:flex;flex-direction:column;gap:4px}
+.gx-opt span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;display:flex;align-items:center;gap:6px}
+.gx-opt span:first-of-type{border-color:var(--accent);background:var(--accent-soft)}
+.rd{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line-strong);display:inline-block}.rd.on{border:3px solid var(--accent)}
+.gx-2{display:flex;gap:6px;position:relative;flex-wrap:wrap}
+.gx-in{border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.gx-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 8px;align-items:center;position:relative}
+.gx-grid.one{grid-template-columns:auto 1fr}
+.gx-fl{color:var(--muted);font-size:11px;white-space:nowrap}.gx-fl.req{color:var(--fg);font-weight:600}
+.gx-fv{border:1px solid var(--line);border-radius:5px;padding:3px 7px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-fv.auto{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.gx-fv.need{border-color:var(--gmark);border-style:dashed}
+.gx-list{flex-direction:row;background:var(--surface)}
+.gx-side{display:flex;flex-direction:column;gap:4px;min-width:96px;position:relative}
+.gx-side span{padding:3px 6px;border-radius:4px}.gx-side .on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.gx-tbl{flex:1;min-width:300px;display:flex;flex-direction:column;gap:4px}
+.gx-tr{display:grid;grid-template-columns:1.2fr 1fr 1.3fr 60px 22px;gap:6px;align-items:center;padding:4px 6px;border-radius:5px;background:var(--bg)}
+.gx-tr.head{background:none;color:var(--muted);font-size:11px}
+.pill{font-style:normal;display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:11.5px}
+.pill.ok{background:#d3ecdf;color:#1f6b52}.pill.no{background:#f6d2cf;color:#9b2620}
+.gflow{font-size:13px;color:var(--muted);line-height:2.1;margin-top:4px}
+@media (max-width:760px){.guide{grid-template-columns:1fr;gap:10px;padding-top:12px}.gtoc-in{position:static;flex-direction:row;flex-wrap:wrap}.gtoc hr,.gtoc button{display:none}.gsec{padding:14px}.gx-grid{grid-template-columns:auto 1fr}}
+.gx-r{display:flex;gap:8px;align-items:flex-start}.gx-r .gx-opt{flex:1}
+.gx-in2,.gx-side .on,.gx-fl{display:inline-flex;align-items:center;gap:4px}
+.gx-fl .gm{width:18px;height:18px;font-size:10.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .hide-touch{}
 .pbtns{display:contents}
@@ -856,8 +937,8 @@ const inflight = {}, dirty = {};
 
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
-  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", product: id => BASE+"p/"+encodeURIComponent(id) };
+  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -866,6 +947,7 @@ function routeKey(){
   const rest = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : "";
   const m = rest.match(/^p\/([^/]+)\/?$/); if (m) return {view:"product", pid:decodeURIComponent(m[1])};
   if (/^archive\/?$/.test(rest)) return {view:"home", tab:"done"};
+  { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
 }
 function route(){
@@ -1104,6 +1186,8 @@ function ddHtml(kind, label, aria, items, cur){
     '<button type="button" class="dd-btn" aria-haspopup="true" aria-label="'+esc(aria)+'">'+'<span>'+esc(curItem.v)+(curItem.n!=null?'<span class="num">'+curItem.n+'</span>':'')+'</span><span class="caret" aria-hidden="true">▼</span></button>'+
     '<div class="dd-menu"><div class="dd-list" role="group" aria-label="'+esc(aria)+'">'+items.map(i=>'<button type="button" aria-pressed="'+(i.v===cur)+'" data-'+kind+'="'+esc(i.v)+'"><span>'+esc(i.v)+'</span>'+(i.n!=null?'<span class="num">'+i.n+'</span>':'')+'</button>').join("")+'</div></div></div>';
 }
+function guideDd(){ return '<div class="dd gdd" data-kind="guide"><button type="button" class="dd-btn" aria-haspopup="true" aria-label="가이드 열기"><span>📘 가이드</span><span class="caret" aria-hidden="true">▼</span></button>'+
+  '<div class="dd-menu"><div class="dd-list" role="group" aria-label="가이드"><a href="'+URLP.guide+'">NPDP 사용 가이드</a><a href="'+URLP.guideErp+'">ERP 품목등록요청 가이드</a></div></div></div>'; }
 function acctHtml(){ const a = window.npdpAccount && window.npdpAccount(); if (!a) return "";
   return (window.npdpCanInstall && window.npdpCanInstall() ? '<button class="btn inst-btn" id="btn-install" type="button">📲 앱 설치</button>' : '')+'<span class="acct" title="'+esc(a.email)+'"><span class="acct-name">'+esc(a.name)+'</span><span class="acct-role">'+esc(a.roleName)+'</span><button class="btn ghost" id="btn-out" type="button">로그아웃</button></span>'; }
 function wireAcct(root){ root.querySelector("#btn-out")?.addEventListener("click", ()=>window.npdpSignOut&&window.npdpSignOut());
@@ -1140,13 +1224,16 @@ function renderTop(r){
   const todayTxt = '<span class="today-chip num">오늘 '+ds(TODAY).replace(/-/g,".")+" ("+WD[wday(TODAY)]+")</span>";
   const ro = S.canWrite ? "" : '<span class="ro-banner">보기 전용</span>';
   if (r.view === "home") {
-    top.innerHTML = '<div class="brand"><h1>NPDP 일정 보드</h1><span class="co">㈜해밀리 상품화본부</span></div><div class="spacer"></div>'+ro+todayTxt+'<button class="btn" id="btn-share" type="button" title="'+SHARE_URL+'"><span aria-hidden="true">🔗</span> 링크 복사</button><button class="btn" id="btn-activity" type="button">변경 기록</button>'+
+    top.innerHTML = '<div class="brand"><h1>NPDP 일정 보드</h1><span class="co">㈜해밀리 상품화본부</span></div><div class="spacer"></div>'+ro+todayTxt+guideDd()+'<button class="btn" id="btn-share" type="button" title="'+SHARE_URL+'"><span aria-hidden="true">🔗</span> 링크 복사</button><button class="btn" id="btn-activity" type="button">변경 기록</button>'+
       (S.isAdmin ? '<button class="btn" id="btn-members" type="button">멤버 관리</button>' : "")+
       (S.canWrite ? '<button class="btn primary" id="btn-new" type="button">＋ 신제품 추가</button>' : "")+acctHtml();
     top.querySelector("#btn-new")?.addEventListener("click", openNewProduct);
     top.querySelector("#btn-share").addEventListener("click", copyShareLink);
     top.querySelector("#btn-activity").addEventListener("click", openActivity);
     top.querySelector("#btn-members")?.addEventListener("click", ()=>window.openMembers&&window.openMembers());
+    wireAcct(top);
+  } else if (r.view==="guide") {
+    top.innerHTML = '<nav class="crumb"><a href="'+URLP.home+'" class="btn ghost">← 전체 제품</a><span class="sep">/</span><b>가이드</b></nav><div class="spacer"></div>'+ro+acctHtml();
     wireAcct(top);
   } else {
     const p = S.products[r.pid];
@@ -1796,7 +1883,7 @@ function openErpReq(p){
     '<div class="row2"><div class="field"><label for="erp-seq">순번</label><input id="erp-seq" type="number" min="1" step="1"></div>'+
     '<div class="field"><label for="erp-name">가상 품목명 <span style="color:var(--muted);font-weight:400">· 50자 이내</span></label><input id="erp-name" maxlength="50"></div></div>'+
     '<div class="note warn" id="erp-dup" hidden></div>'+
-    '<div class="note">ERP는 <b>사내망에서 ERP에 로그인</b>되어 있어야 열립니다. 로그인되어 있지 않으면 ERP 창에 로그인 화면이 먼저 나오니, 로그인한 뒤 여기서 <b>[ERP 열기]</b>를 한 번 더 누르세요. 값은 ERP 입력란의 기본값으로만 들어가고, 저장·요청은 ERP 창에서 직접 합니다.</div>'+
+    '<div class="note">ERP는 <b>사내망에서 ERP에 로그인</b>되어 있어야 열립니다. 로그인되어 있지 않으면 ERP 창에 로그인 화면이 먼저 나오니, 로그인한 뒤 여기서 <b>[ERP 열기]</b>를 한 번 더 누르세요. 값은 ERP 입력란의 기본값으로만 들어가고, 저장·요청은 ERP 창에서 직접 합니다. <a href="'+URLP.guideErp+'">ERP 요청 가이드 보기</a></div>'+
     '<div class="note" id="erp-status" role="status" hidden></div>'+
     '<div class="field"><label>이 제품의 ERP 요청 이력 <span style="color:var(--muted);font-weight:400">· 이 브라우저에 저장됨</span></label><div class="erp-hist" id="erp-hist" data-code="'+esc(p.code)+'"></div></div>'+
     '<div class="dactions"><button class="btn primary" id="erp-go" type="button">ERP 열기</button><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>',
@@ -2311,7 +2398,7 @@ function openHelp(){
     '<li>실수했다면 ‘되돌리기’(Ctrl+Z)를 누르세요.</li>'+
     '<li>‘변경 기록’에서 누가 언제 무엇을 바꿨는지 보고, 원하는 시점의 일정표로 복구할 수 있습니다. 삭제된 제품은 첫 화면의 ‘변경 기록’에서 되살립니다.</li></ul>'+
     '<h4>화면 표시</h4><ul><li>막대 색은 대분류, 진한 막대는 완료, 빨간 세로선은 오늘입니다.</li><li>파란 음영은 주말, 붉은 음영은 휴무일(NPDP 시트의 휴무 목록)입니다.</li></ul></div>'+
-    '<div class="dactions"><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>');
+    '<div class="dactions"><a class="btn primary" href="'+URLP.guide+'">전체 가이드 보기</a><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>');
 }
 async function exportCsv(p){
   const q = v => '"'+String(v??"").replace(/"/g,'""')+'"';
@@ -2324,6 +2411,119 @@ async function exportCsv(p){
   catch(e){ if(e&&e.code!=="declined") toast("CSV를 저장하지 못했습니다."); }
 }
 
+/* ---------- 가이드 (BASE+"guide", BASE+"guide/erp") ---------- */
+const GUIDE_VER = "2026.12.15";
+const gm = n => '<i class="gm" aria-label="'+n+'번">'+n+'</i>';
+const gStep = (n, h, b) => '<li class="gstep">'+gm(n)+'<div><b>'+h+'</b>'+(b?'<p>'+b+'</p>':'')+'</div></li>';
+function guideNpdp(){
+  const sec = (id, t, body) => '<section class="gsec" id="g-'+id+'"><h3>'+t+'</h3>'+body+'</section>';
+  return [
+  ['start','시작하기', sec('start','시작하기',
+    '<p>NPDP 일정 보드는 신제품 개발 일정을 제품별로 관리하는 사내 보드입니다. 초대받은 메일 주소로만 들어올 수 있습니다.</p>'+
+    '<ul><li><b>로그인</b>: ‘Google 계정으로 로그인’ 또는 메일 주소를 넣고 ‘링크 받기’ → 받은 메일의 링크를 누르면 들어옵니다.</li>'+
+    '<li><b>휴대폰</b>: 오른쪽 위 ‘📲 앱 설치’로 홈 화면에 추가하면 앱처럼 열립니다.</li></ul>'+
+    '<div class="gtable"><table><thead><tr><th>권한</th><th>할 수 있는 일</th></tr></thead><tbody>'+
+    '<tr><td><b>보기</b></td><td>일정·상세 열람, 첨부 내려받기, CSV·링크</td></tr>'+
+    '<tr><td><b>편집자</b></td><td>보기 + 일정 수정, 신제품 추가, 상세·첨부 올리기, ERP 품목등록요청</td></tr>'+
+    '<tr><td><b>관리자</b></td><td>편집 + 멤버 초대·권한 변경, 일정 숨김 설정</td></tr></tbody></table></div>')],
+  ['home','첫 화면 (전체 제품)', sec('home','첫 화면 (전체 제품)',
+    '<div class="gx"><div class="gx-bar"><b>NPDP 일정 보드</b><span class="sp"></span><span class="gx-b">가이드 ▾</span>'+gm(1)+'<span class="gx-b">🔗 링크 복사</span><span class="gx-b">변경 기록</span>'+gm(2)+'<span class="gx-b pri">＋ 신제품 추가</span>'+gm(3)+'</div>'+
+    '<div class="gx-tabs"><span class="on">진행 중 12</span><span>런칭 완료 4</span>'+gm(4)+'<span class="sp"></span><span class="gx-b">출시 ▾</span><span class="gx-b">담당 ▾</span>'+gm(5)+'</div>'+
+    '<div class="gx-row head"><span>순번</span><span>고유번호</span><span>제품</span><span>런칭</span><span>담당</span><span>다음 일정</span></div>'+
+    '<div class="gx-row"><span class="num">01</span><span class="num gx-in2">NPD-0000 '+gm(6)+'</span><span>샘플 제품<small>자사몰 · MOQ 3,000개</small></span><span><em class="gx-d">D-45</em></span><span>담당자</span><span><b>디자인</b> · 확정<small>12/18(금)</small></span></div></div>'+
+    '<ol class="gsteps">'+
+    gStep(1,'가이드','이 사용 가이드와 ERP 품목등록요청 가이드를 엽니다.')+
+    gStep(2,'링크 복사 · 변경 기록','보드 주소를 복사하고, 누가 언제 무엇을 바꿨는지 봅니다. 삭제한 제품도 여기서 되살립니다.')+
+    gStep(3,'＋ 신제품 추가','새 제품 일정표를 만듭니다. (편집자 이상)')+
+    gStep(4,'진행 중 · 런칭 완료','런칭일로부터 2주가 지나면 ‘런칭 완료’로 자동으로 옮겨집니다.')+
+    gStep(5,'필터','출시 분기와 담당자로 목록을 좁힙니다.')+
+    gStep(6,'순번 · 고유번호','순번은 우선순위(런칭이 가까운 순)입니다. 고유번호(NPD-0000)는 ERP 연동용으로, 제품을 만들 때 자동으로 붙고 바뀌지 않습니다.')+'</ol>'+
+    '<p class="gnote">런칭 칸의 D-day는 런칭이 90일 이내로 다가올수록 붉게 진해집니다. 오른쪽 막대 요약에서 빨간 선은 오늘, ◆는 런칭 예정일입니다.</p>')],
+  ['new','신제품 추가', sec('new','신제품 추가',
+    '<ol class="gsteps">'+gStep(1,'제품명 · 담당자 · 런칭 예정일 입력','')+
+    gStep(2,'일정 만드는 방법 선택','<b>기존 제품 일정을 런칭일에 맞춰 역산</b>: 고른 제품의 공정·기간을 그대로 가져와 새 런칭일에 맞춰 옮깁니다.<br><b>표준 공정만</b>: 표준 공정에 런칭일만 표시하고 일정은 직접 그립니다.')+
+    gStep(3,'공정 구성 확인','제품 유형·포장형태에 맞지 않는 공정은 체크를 해제하세요. 만든 뒤에도 언제든 추가·삭제할 수 있습니다.')+
+    gStep(4,'만들기','고유번호(NPD-0000)가 자동으로 붙습니다.')+'</ol>')],
+  ['gantt','일정 다루기', sec('gantt','일정 다루기',
+    '<div class="gx"><div class="gx-gantt"><span class="lbl">디자인</span><div class="trk"><span class="bar">의뢰 · 1차<i class="dot"></i></span><span class="h h1"></span><span class="h h2"></span>'+gm(1)+'</div></div>'+
+    '<div class="gx-gantt"><span class="lbl">표기사항 검수</span><div class="trk"><span class="empty-hint">빈 칸을 끌거나 더블클릭</span>'+gm(2)+'</div></div></div>'+
+    '<ol class="gsteps">'+
+    gStep(1,'막대 옮기기 · 기간 바꾸기','막대를 끌면 날짜가 옮겨지고, 양 끝을 끌면 시작일·종료일이 바뀝니다. 놓는 순간 저장됩니다. <b>Shift</b>를 누른 채 끌면 뒤의 일정이 모두 함께 움직입니다. 휴대폰에서는 길게 누른 채 끕니다.')+
+    gStep(2,'일정 추가','공정 줄의 빈 칸을 끌거나 더블클릭하면 새 막대가 생깁니다.')+
+    gStep(3,'상세 · 첨부','막대를 누르면 내용·날짜·완료 여부를 고치고 파일을 첨부할 수 있습니다. 노란 점은 상세 내용이 있다는 표시입니다.')+
+    gStep(4,'날짜 고르기','달력에서 빨간 숫자는 일요일·공휴일, 파란 숫자는 토요일, 분홍 칸은 회사 휴무일입니다.')+'</ol>'+
+    '<div class="gtable"><table><tbody>'+
+    '<tr><td><b>보기</b></td><td>전체·월·주·일로 확대, ‘오늘’로 이동, ‘빈 공정 숨기기’, ‘모두 접기’</td></tr>'+
+    '<tr><td><b>런칭 ✎</b></td><td>런칭일을 바꾸면 남은 일정이 같은 간격으로 함께 이동 (완료된 일정은 그대로)</td></tr>'+
+    '<tr><td><b>일괄 이동</b></td><td>기준일 이후 일정을 한 번에 며칠 앞당기거나 미룸</td></tr>'+
+    '<tr><td><b>＋ 공정</b></td><td>공정 추가. 공정 줄에 마우스를 올리면 ＋/−, 공정 이름을 누르면 이름·분류·순서 변경</td></tr>'+
+    '<tr><td><b>키보드</b></td><td>막대 선택 후 ←/→ 하루씩, Shift+←/→ 기간 조절, Delete 삭제, Ctrl+Z 되돌리기</td></tr></tbody></table></div>')],
+  ['info','제품 정보 · 내용량 · 판매가', sec('info','제품 정보 · 내용량 · 판매가',
+    '<p>제품 일정표 위쪽의 제품 정보 칸(✎)을 누르면 다음을 입력합니다.</p>'+
+    '<ul><li><b>기본 정보</b>: 제품 이미지, 카테고리, 채널, MOQ, 매출액, 예상 런칭 시기</li>'+
+    '<li><b>내용량</b>: 카톤박스 › 케이스(팩) › 파우치처럼 단계별 입수와 중량(g 또는 mL). 상위 단계 중량은 자동 계산됩니다.</li>'+
+    '<li><b>판매가</b>: 정상가(온라인)·정상가(오프라인)·행사가(1)·행사가(2) 중 골라 입력하고, 행사가에는 행사명을 함께 적을 수 있습니다.</li></ul>'+
+    '<p class="gnote">내용량을 미리 넣어 두면 ERP 품목등록요청 때 단위별 규격·단위수량이 자동으로 채워집니다.</p>')],
+  ['share','공유 · 기록 · 복구', sec('share','공유 · 기록 · 복구',
+    '<ul><li><b>🔗 링크</b>: 이 제품 일정표 바로가기 주소를 복사합니다. 받은 사람도 초대된 계정이어야 열립니다.</li>'+
+    '<li><b>CSV</b>: 일정을 엑셀에서 열 수 있는 파일로 내려받습니다.</li>'+
+    '<li><b>되돌리기</b> (Ctrl+Z): 방금 한 수정을 취소합니다.</li>'+
+    '<li><b>변경 기록</b>: 누가 언제 무엇을 바꿨는지 보고, 원하는 시점의 일정표로 복구합니다.</li>'+
+    '<li><b>자동 백업</b>: 보드 전체가 매일 저녁 자동으로 백업됩니다.</li></ul>')],
+  ['hide','일정 숨김 (관리자)', sec('hide','일정 숨김 (관리자)',
+    '<p>제품 일정표의 ‘🔓 일정 숨김’을 누르면 이 제품을 볼 수 있는 권한을 고릅니다. 관리자는 항상 볼 수 있고, 편집자·보기 권한은 각각 체크로 정합니다. 숨긴 제품은 이름 옆에 🔒 표시가 붙습니다.</p>')],
+  ['erp','ERP 품목등록요청', sec('erp','ERP 품목등록요청',
+    '<p>제품 일정표의 <b>ERP 품목등록요청</b> 버튼으로 이 제품 정보를 ERP 요청서에 바로 채울 수 있습니다. 자세한 순서는 <a href="'+URLP.guideErp+'">ERP 품목등록요청 가이드</a>를 보세요.</p>')],
+  ['legend','화면 표시', sec('legend','화면 표시',
+    '<ul><li>막대 색은 대분류, 진한 막대는 완료, 빨간 세로선은 오늘입니다.</li><li>파란 음영은 주말, 붉은 음영은 휴무일입니다.</li><li>‘보기 전용’ 표시가 보이면 수정 권한이 없는 계정입니다.</li></ul>')]
+  ];
+}
+function guideErp(){
+  const s1 = '<div class="gx"><div class="gx-bar"><span>← 전체 제품</span><b>샘플 제품</b><span class="gx-chip num">NPD-0000</span><span class="sp"></span><span class="gx-b out">ERP 품목등록요청</span>'+gm(1)+'</div></div>';
+  const s2 = '<div class="gx gx-dlg"><b>ERP 품목등록요청</b><small>NPD-0000 · 샘플 제품</small>'+
+    '<div class="gx-lab">등록할 단위</div><div class="gx-r">'+gm(2)+'<div class="gx-opt"><span><i class="rd on"></i>낱개(파우치) · 4g</span><span><i class="rd"></i>케이스(팩) · 7입</span><span><i class="rd"></i>세트(카톤) · 12입</span></div></div>'+
+    '<div class="gx-2">'+gm(3)+'<span class="gx-in">순번 1</span><span class="gx-in">가상 품목명 · 샘플 제품 파우치</span></div>'+
+    '<div class="gx-foot"><span class="gx-b pri">ERP 열기</span>'+gm(4)+'<span class="sp"></span><span>닫기</span></div></div>';
+  const f = (l, v, req, mark) => '<span class="gx-fl'+(req?' req':'')+'">'+(mark?gm(mark)+' ':'')+l+(req?' *':'')+'</span><span class="gx-fv'+(v?' auto':'')+(req&&!v?' need':'')+'">'+(v||'선택')+'</span>';
+  const s3 = '<div class="gx gx-form"><b>품목등록요청 작성</b><small>NPDP에서 가져온 값은 초록색으로 채워집니다.</small><div class="gx-grid">'+
+    f('NPD 번호','NPD-0000')+f('등록 단위 / 순번','낱개 / 1')+f('품목명(가칭)','샘플 제품 파우치',true)+f('규격','4g')+
+    f('품목구분','',true,5)+f('조달구분','',true)+f('단위','',true)+f('매출부서','',true)+'</div>'+
+    '<div class="gx-grid one">'+f('요청 사유','',true,6)+'</div>'+
+    '<div class="gx-foot"><span class="sp"></span><span class="gx-b">임시저장</span><span class="gx-b warn">요청하기</span>'+gm(7)+'</div></div>';
+  const s4 = '<div class="gx gx-list"><div class="gx-side"><small>기준정보관리</small><span class="on">품목등록요청 '+gm(8)+'</span><span>품목정보</span></div>'+
+    '<div class="gx-tbl"><div class="gx-tr head"><span>요청번호</span><span>NPD번호</span><span>품목명</span><span>상태</span></div>'+
+    '<div class="gx-tr"><span class="num">IR-202612-0001</span><span class="num">NPD-0000</span><span>샘플 제품 파우치</span><span><em class="pill">요청</em></span>'+gm(9)+'</div></div></div>';
+  const blk = (id, t, sub, vis, steps) => '<section class="gsec" id="g-'+id+'"><h3>'+t+'</h3>'+(sub?'<p>'+sub+'</p>':'')+vis+'<ol class="gsteps">'+steps+'</ol></section>';
+  return [
+  ['ready','준비', '<section class="gsec" id="g-ready"><h3>준비</h3><ul><li><b>사내망</b>에서 ERP에 로그인되어 있어야 합니다. 로그인 전이면 ERP 창에 로그인 화면이 먼저 나오니, 로그인한 뒤 NPDP에서 [ERP 열기]를 한 번 더 누르세요.</li>'+
+    '<li>버튼은 <b>편집자 이상</b>에게만 보입니다.</li><li>제품 정보에 <b>내용량</b>을 먼저 넣어 두세요. 내용량이 없으면 등록 단위가 ‘기타’로만 나오고 규격이 비어 있습니다.</li>'+
+    '<li>팝업 차단 안내가 뜨면 브라우저 주소창 오른쪽에서 이 사이트의 팝업을 허용하세요.</li></ul></section>'],
+  ['npdp','1–4 NPDP에서 요청 시작', blk('npdp','STEP 1–4 · NPDP에서 요청 시작','제품 일정표 화면에서 시작합니다.', s1+s2,
+    gStep(1,'[ERP 품목등록요청] 클릭','제품 일정표 위쪽, 제품 정보 오른쪽 버튼')+
+    gStep(2,'등록할 단위 선택','입력된 내용량 단계가 표시됩니다. 단위를 바꾸면 ERP 값도 그 단위 기준으로 다시 채워집니다.')+
+    gStep(3,'순번 · 가상 품목명 확인','같은 단위를 다시 요청할 때는 순번이 올라갑니다. 품목명은 50자 이내로 고칠 수 있습니다.')+
+    gStep(4,'[ERP 열기] 클릭','ERP 요청서 창이 열리고 값이 자동으로 들어갑니다.'))],
+  ['form','5–7 ERP 요청서 작성', blk('form','STEP 5–7 · ERP 요청서 작성','NPD 번호·품목명·규격·비고는 자동으로 채워집니다. 나머지만 입력하세요.', s3,
+    gStep(5,'필수 항목 선택','품목구분 · 조달구분 · 단위 · 매출부서 (* 표시). 영문명·바코드 등은 아는 만큼 입력합니다.')+
+    gStep(6,'요청 사유 작성','신규 등록이 필요한 이유를 간단히 적습니다.')+
+    gStep(7,'[임시저장] 또는 [요청하기]','임시저장은 나중에 이어서 작성, 요청하기는 기준정보 담당자에게 접수됩니다. 요청하면 NPDP 버튼 아래에 ‘낱개#1 요청됨’ 배지가 생깁니다(요청한 PC 브라우저에만 표시).'))],
+  ['status','8–9 진행 상황 확인', blk('status','STEP 8–9 · 진행 상황 확인','ERP 재구축 포털에서 확인합니다.', s4,
+    gStep(8,'기준정보관리 › 품목등록요청','왼쪽 메뉴에서 이동합니다.')+
+    gStep(9,'요청 목록에서 상태 확인','NPD번호나 품목명으로 검색합니다.')+
+    '<li class="gflow"><span class="pill">요청</span> 처리 대기 → <span class="pill">승인</span> INBUS 등록 대기 → <span class="pill ok">등록완료</span> 품목코드 부여 · <span class="pill no">반려</span> 사유 확인 후 다시 요청</li>')]
+  ];
+}
+function renderGuide(doc){
+  const main = document.getElementById("main");
+  const parts = doc==="erp" ? guideErp() : guideNpdp();
+  const title = doc==="erp" ? "ERP 품목등록요청 가이드" : "NPDP 사용 가이드";
+  main.innerHTML = '<div class="guide"><nav class="gtoc" aria-label="목차"><div class="gtoc-in">'+
+    '<a class="gdoc'+(doc!=="erp"?" on":"")+'" href="'+URLP.guide+'">NPDP 사용 가이드</a><a class="gdoc'+(doc==="erp"?" on":"")+'" href="'+URLP.guideErp+'">ERP 품목등록요청</a><hr>'+
+    parts.map(([id,t])=>'<button type="button" data-goto="g-'+id+'">'+t+'</button>').join("")+'</div></nav>'+
+    '<article class="g-art"><header class="g-top"><h2>'+title+'</h2><span class="gver num">'+GUIDE_VER+' 기준</span></header>'+parts.map(x=>x[2]).join("")+'</article></div>';
+  main.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{ const el=document.getElementById(b.dataset.goto); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }));
+}
+
 /* ---------- main render ---------- */
 function render(){
   if (S.drag) { S.pendingRender = true; return; }
@@ -2331,7 +2531,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
