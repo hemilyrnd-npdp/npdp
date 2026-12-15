@@ -208,6 +208,16 @@ button.thumb:hover{border-color:var(--accent)}
 .vis-btn[aria-pressed="true"]{background:#ffe45c;color:#b3261e;border-color:#d93025;font-weight:700}
 .vis-btn[aria-pressed="true"]:hover{background:#ffd93d;border-color:#b3261e}
 .pinfo-btn{font-size:12.5px}
+.erp-wrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.erp-btn{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-strong));color:var(--accent);font-weight:600}
+.erp-btn[disabled]{color:var(--faint);border-color:var(--line)}
+.erp-why{font-size:11px;color:var(--warn)}
+.erp-badges{display:flex;flex-wrap:wrap;gap:4px;max-width:260px}
+.erp-badge{font-size:10.5px;line-height:17px;padding:0 7px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.erp-badge.r{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.erp-badge.w{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
+.erp-hist{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.erp-hrow .erp-badge{font-size:11.5px;line-height:20px}
 /* date picker */
 .dp-in{cursor:pointer;font-variant-numeric:tabular-nums}
 .dp{position:fixed;z-index:70;width:264px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow);padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;font-size:13px;user-select:none}
@@ -1322,7 +1332,7 @@ function renderProduct(pid){
     '<div class="pmeta"><span>담당 <input id="owner" value="'+esc(p.owner||"")+'" '+(S.canWrite?"":"readonly")+' aria-label="담당자"></span>'+
       '<button type="button" class="dday num launch-btn" id="launch" title="런칭일 변경">'+(L===null?"런칭일 설정":(L>=TODAY?"런칭 "+md(L)+" · D-"+(L-TODAY):"런칭 "+md(L)))+' <span aria-hidden="true">✎</span></button>'+
       '<div class="pinfo-col"><button type="button" class="btn pinfo-btn" id="pinfo" title="카테고리·채널·MOQ·매출액·이미지">'+infoHtml(p)+' <span aria-hidden="true">✎</span></button>'+
-      specHtml(p)+'</div>'+
+      specHtml(p)+'</div>'+erpBtnHtml(p)+
       (p.plan?'<span class="ptag inline">'+esc([p.plan.year+" "+p.plan.quarter+" 출시 계획", p.plan.line, p.plan.channel, p.plan.target].join(" · "))+'</span>':'')+
       (S.canWrite && !allBars(p).length ? '<span class="hint" style="color:var(--accent)">공정 줄의 빈 칸을 끌거나 더블클릭해 첫 일정을 만드세요</span>' : '')+
       '</div><div class="spacer"></div>'+
@@ -1370,6 +1380,8 @@ function bindProduct(p, gantt){
   main.querySelector("#add-task")?.addEventListener("click",()=>openTask(p,null));
   main.querySelector("#pinfo").addEventListener("click",()=>openInfo(p));
   main.querySelector("#pspec")?.addEventListener("click",()=>openInfo(p, "spec"));
+  main.querySelector("#erp-req")?.addEventListener("click",()=>openErpReq(p));
+  renderErpBadges(p);
   watchDetails(p.id);
   main.querySelector("#launch").addEventListener("click",()=>{ if(S.canWrite) openLaunch(p); else toast("보기 전용 권한입니다."); });
   gantt.querySelectorAll(".rab").forEach(btn=>btn.addEventListener("click",e=>{
@@ -1688,6 +1700,124 @@ function openVis(p){
       if (v.hidE===o.e && v.hidV===o.v && typeof p.hidE==="boolean") { closeDrawer(); return; }
       closeDrawer();
       commit(p.id,()=>{ const q=S.products[p.id]; q.hidE=v.hidE; q.hidV=v.hidV; q.hidden=v.hidE||v.hidV; }, "일정 숨김을 바꿨습니다. "+hidWho(v)+".");
+    });
+  });
+}
+/* ---------- ERP 품목등록요청 (window.open + postMessage, 서버 통신 없음) ---------- */
+const ERP_ORIGIN = 'https://erp.hemily.co.kr';
+const ERP_URL = ERP_ORIGIN + '/cls/cls_item_req.asp?mode=new&src=npdp';
+const ERP_LEVELS = [["SET","세트·카톤"],["CASE","케이스"],["UNIT","낱개(파우치)"],["ETC","기타"]];
+const ERP = { win:null, pending:null, timer:null, pid:null };
+const erpCodeOk = c => /^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$/.test(String(c||""));
+const cut = (s, n) => { s = String(s ?? "").trim(); return [...s].length > n ? [...s].slice(0, n).join("") : s; };
+/* 내용량 단계 → ERP 단위(SET/CASE/UNIT/ETC). 이름으로 먼저 보고, 모르면 위치(맨 위=SET, 맨 아래=UNIT, 가운데=CASE) */
+function erpLevelOf(name, i, n){
+  const s = String(name||"");
+  if (/카톤|세트|set/i.test(s)) return "SET";
+  if (/케이스|팩|case/i.test(s)) return "CASE";
+  if (/파우치|포$|스틱|낱|개$|병|봉/i.test(s)) return "UNIT";
+  if (n === 1 || i === n-1) return "UNIT"; if (i === 0) return "SET"; return "CASE";
+}
+function erpPackages(p){
+  const { u, lv } = packCalc((p.info||{}).pack), used = new Set();
+  return lv.map((x,i)=>{ let level = erpLevelOf(x.name, i, lv.length); if (used.has(level)) level = "ETC"; used.add(level);
+    const next = lv[i+1], last = i === lv.length-1;
+    const o = { level, name: cut(x.name, 100), count: last ? 1 : (x.n || 0), unitWeightG: last ? (x.w || 0) : ((next && next.w) || 0), totalWeightG: x.w || 0 };
+    if (u !== "g") o.weightUnit = u; return o; });
+}
+/* ERP 로 보낼 값 조립 (테스트하기 쉽게 분리) */
+function buildErpPayload(p, level, seq, tempName){
+  const i = p.info || {}, packs = erpPackages(p), pr = priceOf(p), cat = PCATS.find(c=>c[0]===i.cat), L = launchOf(p);
+  const o = { type: 'NPDP_ITEM_REQ', v: 1, npdCode: cut(p.code, 30), npdName: cut(p.name, 100),
+    tempName: cut(tempName, 50), packLevel: level, packSeq: Math.max(1, Math.floor(+seq || 1)), packages: packs };
+  const put = (k, v) => { v = cut(v, 100); if (v) o[k] = v; };
+  put("category", cat ? cat[0] + " · " + cat[1] : i.cat); put("channel", i.channel); put("moq", i.moq); put("sales", i.sales);
+  if (pr) { o.prices = pr.list.map(x=>{ const r = { type: ptLong(x.t), amount: fmtN(x.v) }; if (x.ev) r.event = cut(x.ev, 100); return r; });
+    put("priceBasisUnit", pr.per); }
+  put("expectedLaunch", L !== null ? ds(L) : (p.expect || ""));
+  return o;
+}
+const erpKey = code => "npdp.erpReq." + code;
+function erpHist(code){ try { const a = JSON.parse(localStorage.getItem(erpKey(code)) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function erpSaveHist(code, rec){ const a = erpHist(code).filter(r => !(r.packLevel === rec.packLevel && r.packSeq === rec.packSeq)); a.push(rec);
+  a.sort((x,y)=>String(x.packLevel).localeCompare(String(y.packLevel)) || x.packSeq - y.packSeq);
+  try { localStorage.setItem(erpKey(code), JSON.stringify(a)); } catch(e){} }
+const erpLvName = l => (ERP_LEVELS.find(x=>x[0]===l)||[,l])[1];
+const erpStName = s => s === "R" ? "요청됨" : s === "W" ? "임시저장" : String(s||"");
+function erpBtnHtml(p){
+  if (!S.canWrite) return "";
+  const ok = erpCodeOk(p.code), why = !p.code ? "고유번호가 없어 요청할 수 없습니다" : "고유번호 형식이 ERP 규칙(영문·숫자·_·-, 30자 이내)에 맞지 않습니다";
+  return '<span class="erp-wrap"><button type="button" class="btn erp-btn" id="erp-req"'+(ok?' title="ERP 포털에 이 제품의 품목등록요청 작성 화면을 엽니다"':' disabled title="'+esc(why)+'"')+'>ERP 품목등록요청</button>'+
+    (ok?'':'<span class="erp-why">'+esc(why)+'</span>')+'<span class="erp-badges" id="erp-badges"></span></span>';
+}
+/* 회신 값은 textContent 로만 넣는다 */
+function erpBadgeEls(code){ return erpHist(code).map(r=>{ const b=document.createElement("span"); b.className="erp-badge "+(r.status==="R"?"r":"w");
+  b.textContent = erpLvName(r.packLevel)+"#"+r.packSeq+" "+erpStName(r.status)+(r.reqNo?" · "+r.reqNo:"");
+  b.title = "ERP 요청번호 "+(r.reqNo||"")+" · "+(r.at?new Date(r.at).toLocaleString("ko-KR"):""); return b; }); }
+function renderErpBadges(p){ const box=document.getElementById("erp-badges"); if (!box || !p || !p.code) return; box.replaceChildren(...erpBadgeEls(p.code)); }
+function erpNextSeq(code, level){ const s = erpHist(code).filter(r=>r.packLevel===level).map(r=>+r.packSeq||0); return s.length ? Math.max(...s)+1 : 1; }
+function erpSend(){ if (!ERP.win || ERP.win.closed || !ERP.pending) return; try { ERP.win.postMessage(ERP.pending, ERP_ORIGIN); } catch(e){} }
+function erpSay(msg, warn){ const n=document.getElementById("erp-status"); if (n) { n.textContent=msg; n.classList.toggle("warn", !!warn); n.hidden=!msg; } if (warn && !n) toast(msg); }
+window.addEventListener("message", e=>{
+  if (e.origin !== ERP_ORIGIN) return;
+  if (!ERP.win || e.source !== ERP.win) return;
+  const d = e.data; if (!d || typeof d !== "object" || d.v !== 1) return;
+  if (d.type === "ERP_READY") { clearTimeout(ERP.timer); erpSend(); erpSay("ERP 창에 값을 보냈습니다. ERP 창에서 확인하고 저장하세요."); return; }
+  if (d.type === "ERP_ITEM_REQ_SAVED") {
+    if (!erpCodeOk(d.npdCode) || !ERP_LEVELS.some(x=>x[0]===d.packLevel)) return;
+    const rec = { packLevel: d.packLevel, packSeq: Math.max(1, Math.floor(+d.packSeq||1)), reqNo: cut(d.reqNo, 40), status: d.status === "R" ? "R" : "W", at: new Date().toISOString() };
+    erpSaveHist(d.npdCode, rec);
+    const p = Object.values(S.products).find(x=>x.code===d.npdCode); if (p) renderErpBadges(p);
+    erpDrawHist(d.npdCode);
+    toast("ERP "+(rec.status==="R"?"요청 완료":"임시저장")+": "+d.npdCode+" "+erpLvName(rec.packLevel)+"#"+rec.packSeq+(rec.reqNo?" ("+rec.reqNo+")":""));
+  }
+});
+function erpDrawHist(code){ const box=document.getElementById("erp-hist"); if (!box || box.dataset.code!==code) return;
+  const els = erpBadgeEls(code); if (!els.length) { box.textContent = "아직 요청 이력이 없습니다."; return; }
+  box.replaceChildren(...els.map(b=>{ const r=document.createElement("div"); r.className="erp-hrow"; r.append(b); return r; })); }
+function erpOpen(p, level, seq, tempName){
+  const payload = buildErpPayload(p, level, seq, tempName);
+  if (JSON.stringify(payload).length > 20000) { erpSay("보낼 값이 너무 큽니다(20KB 초과). 제품 정보를 줄여 주세요.", true); return; }
+  ERP.pending = payload; ERP.pid = p.id;
+  if (ERP.win && !ERP.win.closed) { try { ERP.win.focus(); } catch(e){} erpSend(); erpSay("열려 있는 ERP 창에 값을 다시 보냈습니다."); return; }
+  const w = window.open(ERP_URL, 'erpItemReq');
+  if (!w) { erpSay("팝업이 차단되었습니다. 주소창 오른쪽의 팝업 차단 아이콘에서 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.", true); return; }
+  ERP.win = w; erpSay("ERP 창을 여는 중… (응답을 기다리는 중)");
+  clearTimeout(ERP.timer);
+  ERP.timer = setTimeout(()=>erpSay("ERP 창이 응답하지 않습니다. ERP 로그인 후 다시 시도하세요. (로그인 화면이 떴다면 로그인한 뒤 [ERP 열기]를 한 번 더 누르면 됩니다)", true), 8000);
+}
+function openErpReq(p){
+  if (!erpCodeOk(p.code)) { toast("고유번호가 없거나 형식이 맞지 않아 요청할 수 없습니다."); return; }
+  const packs = erpPackages(p), levels = packs.length ? packs.map(x=>x.level) : ["ETC"];
+  const nameOf = lv => { const k=packs.find(x=>x.level===lv); return k ? k.name : "기타"; };
+  const first = levels.includes("UNIT") ? "UNIT" : levels[0];
+  drawer('<h3>ERP 품목등록요청</h3><div class="ctx">'+esc(p.code)+' · '+esc(p.name)+'</div>'+
+    '<div class="field"><label>등록할 단위</label><div class="radio-list">'+levels.map(lv=>'<label><input type="radio" name="erp-lv" value="'+lv+'"'+(lv===first?' checked':'')+'><span>'+esc(erpLvName(lv))+' <small>'+esc(nameOf(lv))+(packs.find(x=>x.level===lv)?.totalWeightG?' · '+fmtN(packs.find(x=>x.level===lv).totalWeightG)+((packs[0]||{}).weightUnit||'g'):'')+'</small></span></label>').join("")+'</div></div>'+
+    '<div class="row2"><div class="field"><label for="erp-seq">순번</label><input id="erp-seq" type="number" min="1" step="1"></div>'+
+    '<div class="field"><label for="erp-name">가상 품목명 <span style="color:var(--muted);font-weight:400">· 50자 이내</span></label><input id="erp-name" maxlength="50"></div></div>'+
+    '<div class="note warn" id="erp-dup" hidden></div>'+
+    '<div class="note">ERP는 <b>사내망에서 ERP에 로그인</b>되어 있어야 열립니다. 로그인되어 있지 않으면 ERP 창에 로그인 화면이 먼저 나오니, 로그인한 뒤 여기서 <b>[ERP 열기]</b>를 한 번 더 누르세요. 값은 ERP 입력란의 기본값으로만 들어가고, 저장·요청은 ERP 창에서 직접 합니다.</div>'+
+    '<div class="note" id="erp-status" role="status" hidden></div>'+
+    '<div class="field"><label>이 제품의 ERP 요청 이력 <span style="color:var(--muted);font-weight:400">· 이 브라우저에 저장됨</span></label><div class="erp-hist" id="erp-hist" data-code="'+esc(p.code)+'"></div></div>'+
+    '<div class="dactions"><button class="btn primary" id="erp-go" type="button">ERP 열기</button><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>',
+  d=>{
+    const lv = () => d.querySelector('input[name="erp-lv"]:checked')?.value || first;
+    const seqEl = d.querySelector("#erp-seq"), nameEl = d.querySelector("#erp-name"), dup = d.querySelector("#erp-dup");
+    let nameTouched = false; nameEl.addEventListener("input", ()=>{ nameTouched = true; });
+    const fill = () => { const l = lv(); seqEl.value = erpNextSeq(p.code, l); if (!nameTouched) nameEl.value = cut(p.name + " " + (l==="ETC" ? "" : nameOf(l)), 50); dup.hidden = true; };
+    d.querySelectorAll('input[name="erp-lv"]').forEach(r=>r.addEventListener("change", fill)); fill();
+    erpDrawHist(p.code);
+    d.querySelector("#erp-go").addEventListener("click", ()=>{
+      const l = lv(), seq = Math.max(1, Math.floor(+seqEl.value || 1)), tn = nameEl.value.trim() || (p.name + " " + nameOf(l));
+      const done = erpHist(p.code).find(r=>r.packLevel===l && r.packSeq===seq && r.status==="R");
+      if (done && dup.dataset.ok !== l+"#"+seq) {
+        dup.hidden = false; dup.replaceChildren();
+        const t = document.createElement("div"); t.textContent = "이미 요청됨 ("+erpLvName(l)+" #"+seq+" · "+(done.reqNo||"")+"). 순번을 올려 추가로 요청할까요?";
+        const b = document.createElement("button"); b.type="button"; b.className="btn"; b.style.marginTop="6px"; b.textContent = "순번 "+erpNextSeq(p.code, l)+"(으)로 추가 요청";
+        b.addEventListener("click", ()=>{ seqEl.value = erpNextSeq(p.code, l); dup.dataset.ok = l+"#"+seqEl.value; dup.hidden = true; d.querySelector("#erp-go").click(); });
+        dup.append(t, b); return;
+      }
+      erpOpen(p, l, seq, tn);
     });
   });
 }
