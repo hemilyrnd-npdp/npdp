@@ -172,7 +172,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 @container (max-width:560px){ .axis2 .mrow .u{display:none} }
 .strip .mdiv{position:absolute;top:2px;bottom:2px;width:1px;background:var(--line)}
 .strip .mdiv.y{background:var(--line-strong)}
-.pcell{display:grid;grid-template-columns:20px 36px minmax(0,1fr);align-items:start;column-gap:10px;min-width:0}
+.pcell{display:grid;grid-template-columns:28px 66px 36px minmax(0,1fr);align-items:start;column-gap:10px;min-width:0}
+.pcode{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+.pcode-m{display:none}
+.phead{display:grid;grid-template-columns:28px 66px 36px minmax(0,1fr);column-gap:10px;align-items:center}
+.pcode-chip{flex:none;height:24px;padding:0 9px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pcode-chip:hover{border-color:var(--accent);color:var(--accent)}
+.pcode-chip.none{cursor:default;color:var(--faint);border-style:dashed;font-weight:500}
 .pcell .no{align-self:center}
 .pcell > a.tlink{display:block;width:36px;height:36px}
 .pcell .thumb{width:36px;height:36px;border-radius:7px}
@@ -518,6 +524,10 @@ button.thumb:hover{border-color:var(--accent)}
   .prow > div:nth-child(4){grid-area:n;padding-left:40px}
   .prow > div:nth-child(5){grid-area:s;padding-top:0;padding-bottom:0}
   .pcell{grid-template-columns:20px 36px minmax(0,1fr);column-gap:8px}
+  .pcell .pcode{display:none}
+  .pcode-m{display:block;font-size:10.5px;font-weight:600;color:var(--muted);line-height:14px}
+  .phead{grid-template-columns:20px 36px minmax(0,1fr);column-gap:8px}
+  .phead span:nth-child(2){display:none}
   .pcell .plink{white-space:normal;line-height:18px}
   .info{display:flex;flex-wrap:wrap;gap:0 6px;font-size:11.5px}
   .info > span{overflow:visible}
@@ -580,7 +590,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc,
-  onSnapshot, query, orderBy, limit, where, writeBatch, Bytes,
+  onSnapshot, query, orderBy, limit, where, writeBatch, Bytes, runTransaction,
   persistentLocalCache, persistentMultipleTabManager, clearIndexedDbPersistence, terminate } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg = window.FIREBASE_CONFIG;
@@ -766,6 +776,14 @@ window.openMembers = function openMembers(){
 };
 
 /* ---------- one-time data import (admin only, #import) ---------- */
+/* 새 제품 고유번호: meta/codes {prefix, next} 를 트랜잭션으로 하나씩 올려 겹치지 않게 발급 */
+window.npdpNextCode = async function(){
+  if (!ME || ME.role === "viewer") throw new Error("not_granted");
+  return await runTransaction(fdb, async tx => {
+    const r = doc(fdb, "meta/codes"), s = await tx.get(r); if (!s.exists()) throw new Error("no_counter");
+    const { prefix, next } = s.data(); tx.update(r, { next: next + 1 });
+    return (prefix || "NPD-") + String(next).padStart(4, "0"); });
+};
 window.npdpImport = async function(file, log){
   if (!ME || ME.role !== "admin") throw new Error("admin only");
   const data = JSON.parse(await file.text()); let n = 0, f = 0;
@@ -895,6 +913,11 @@ function undo(){
 const SNAP_GAP = 30*60*1000, LOG_KEEP = 400, SNAP_KEEP = 60;
 const lastSnap = {};
 function fmtRange(b){ return md(dn(b.start))+(b.end!==b.start?"~"+md(dn(b.end)):""); }
+/* 제품 고유번호 (ERP 연동용): p.code 예) NPD-0001 — 한 번 정해지면 바뀌지 않음 */
+function codeCell(p){ return '<span class="pcode num"'+(p.code?' title="고유번호 (ERP 연동용)"':'')+'>'+(p.code?esc(p.code):'—')+'</span>'; }
+async function copyText(t, msg){ let ok=false; try { await navigator.clipboard.writeText(t); ok=true; } catch(e){}
+  if (!ok) { try { const ta=document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;opacity:0"; document.body.append(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); } catch(e){} }
+  toast(ok ? msg : "복사하지 못했습니다: "+t); }
 /* 일정 숨김: hidE = 편집자에게 숨김, hidV = 보기 권한에게 숨김 (관리자는 항상 봄). 예전 데이터의 hidden:true 는 둘 다 숨김 */
 function hidOf(p){ p=p||{}; const old=p.hidden===true; return { e: typeof p.hidE==="boolean" ? p.hidE : old, v: typeof p.hidV==="boolean" ? p.hidV : old }; }
 function hidWho(p){ const h=hidOf(p); return h.e&&h.v ? "관리자만 보임" : h.v ? "관리자·편집자만 보임" : h.e ? "관리자·보기 권한만 보임" : "모두에게 보임"; }
@@ -907,6 +930,7 @@ function diffLines(a, b){
   if (a && !b) return ["제품 삭제: "+a.name+" (공정 "+(a.tasks||[]).length+"개)"];
   const out=[];
   if (a.name!==b.name) out.push("제품명: "+a.name+" → "+b.name);
+  if ((a.code||"")!==(b.code||"")) out.push("고유번호: "+(a.code||"없음")+" → "+(b.code||"없음"));
   { const ia=a.info||{}, ib=b.info||{}; [["cat","카테고리"],["channel","채널"],["moq","MOQ"],["sales","매출액"]].forEach(([k,n])=>{ if((ia[k]||"")!==(ib[k]||"")) out.push(n+": "+(ia[k]||"없음")+" → "+(ib[k]||"없음")); }); }
   { const ka=packText(a), kb=packText(b); if (ka!==kb) out.push("내용량: "+(ka||"없음")+" → "+(kb||"없음"));
     const pa=priceText(a), pb=priceText(b); if (pa!==pb) out.push("판매가: "+(pa||"없음")+" → "+(pb||"없음")); }
@@ -1003,7 +1027,7 @@ async function openHistory(p){
         btn.closest(".h-snap").after(pv); return;
       }
       if (!lines.length) { toast("바뀌는 내용이 없습니다."); return; }
-      commit(p.id, ()=>{ const keep={id:p.id}; S.products[p.id]={...snap, ...keep}; }, stamp(it.at)+" 직전 상태로 복구했습니다.", "restore");
+      commit(p.id, ()=>{ const keep={id:p.id}; if (p.code) keep.code=p.code; S.products[p.id]={...snap, ...keep}; }, stamp(it.at)+" 직전 상태로 복구했습니다.", "restore");
       closeDrawer();
     }));
   });
@@ -1118,8 +1142,9 @@ function renderTop(r){
     const p = S.products[r.pid];
     top.innerHTML = '<nav class="crumb"><a href="'+(isArchived(p)?URLP.archive:URLP.home)+'" class="btn ghost" id="back">'+(isArchived(p)?"← 런칭 완료 목록":"← 전체 제품")+'</a><span class="sep">/</span>'+
       (S.canWrite?'<button type="button" class="thumb sm" id="pimg" title="제품 이미지 바꾸기" aria-label="제품 이미지 바꾸기">'+thumbInner(p)+'</button>':'<span class="thumb sm">'+thumbInner(p)+'</span>')+
-      '<input class="pname" id="pname" aria-label="제품명" value="'+esc(p.name)+'" '+(S.canWrite?"":"readonly")+' size="'+Math.max(4,Math.min(30,[...p.name].length+2))+'"></nav>'+hidTag(p,true)+ro+'<div class="ptools" id="tools"></div>';
+      '<input class="pname" id="pname" aria-label="제품명" value="'+esc(p.name)+'" '+(S.canWrite?"":"readonly")+' size="'+Math.max(4,Math.min(30,[...p.name].length+2))+'">'+(p.code?'<button type="button" class="pcode-chip num" id="pcode" title="고유번호 (ERP 연동용) · 누르면 복사">'+esc(p.code)+'</button>':(S.isAdmin?'<span class="pcode-chip none">고유번호 없음</span>':''))+'</nav>'+hidTag(p,true)+ro+'<div class="ptools" id="tools"></div>';
     top.querySelector("#pimg")?.addEventListener("click", ()=>openInfo(p));
+    top.querySelector("#pcode")?.addEventListener("click", ()=>copyText(p.code, "고유번호 "+p.code+"를 복사했습니다."));
     const inp = top.querySelector("#pname");
     inp.addEventListener("change", ()=>{ const v=inp.value.trim(); if(!v||v===p.name) return; commit(p.id, ()=>{ p.name=v; }, "제품명을 바꿨습니다."); });
     inp.addEventListener("keydown", e=>{ if(e.key==="Enter") inp.blur(); });
@@ -1127,7 +1152,16 @@ function renderTop(r){
 }
 
 /* ---------- HOME ---------- */
+/* 고유번호가 없는 제품(예: 발급이 막혔을 때 만든 제품)은 관리자가 첫 화면을 열면 만든 순서대로 자동 발급 */
+let codeFillDone=false;
+async function fillMissingCodes(){
+  if (codeFillDone || !S.isAdmin || !S.full || !window.npdpNextCode) return; codeFillDone=true;
+  const miss=Object.values(S.products).filter(p=>!p.code).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+  for (const p of miss) { let code; try { code=await window.npdpNextCode(); } catch(e){ return; }
+    commit(p.id, ()=>{ S.products[p.id].code=code; }); }
+}
 function renderHome(){
+  setTimeout(fillMissingCodes, 1500);
   const main = document.getElementById("main");
   const all = sorted(), tabDone = route().tab==="done";
   const doneCnt = all.filter(isArchived).length, activeCnt = all.length - doneCnt;
@@ -1162,7 +1196,7 @@ function renderHome(){
     if (L!==null && L>=lo && L<=hi) segs+='<div class="launch" style="left:'+pct(L)+'%" title="런칭 '+md(L)+'"></div>';
     const nTasks=(p.tasks||[]).length, nWith=(p.tasks||[]).filter(t=>(t.bars||[]).length).length;
     const st = rangeOf(p); const started = !!st && st[0] <= TODAY;
-    rows += '<div class="prow'+(started?' started':'')+'"><div class="pcell"><span class="no num">'+String(rank[p.id]).padStart(2,"0")+'</span><a class="tlink" href="'+URLP.product(p.id)+'" tabindex="-1" aria-hidden="true">'+thumb(p)+'</a><div class="pbody"><a class="plink" href="'+URLP.product(p.id)+'">'+esc(p.name)+hidTag(p)+'</a>'+infoHtml(p)+planTag(p)+'</div></div>'+
+    rows += '<div class="prow'+(started?' started':'')+'"><div class="pcell"><span class="no num">'+String(rank[p.id]).padStart(2,"0")+'</span>'+codeCell(p)+'<a class="tlink" href="'+URLP.product(p.id)+'" tabindex="-1" aria-hidden="true">'+thumb(p)+'</a><div class="pbody">'+(p.code?'<span class="pcode-m num">'+esc(p.code)+'</span>':'')+'<a class="plink" href="'+URLP.product(p.id)+'">'+esc(p.name)+hidTag(p)+'</a>'+infoHtml(p)+planTag(p)+'</div></div>'+
       '<div>'+dday+'</div><div class="owner">'+esc(p.owner||"—")+'</div><div class="next">'+next+'</div>'+
       '<div><a href="'+URLP.product(p.id)+'" class="strip" style="display:block" aria-label="'+esc(p.name)+' 일정 열기">'+mdivs+'<div class="lane"></div>'+segs+
       (TODAY>=lo&&TODAY<=hi?'<div class="tl" style="left:'+pct(TODAY)+'%"></div>':'')+'</a></div></div>';
@@ -1178,7 +1212,7 @@ function renderHome(){
   const axis = '<div class="yrow">'+yrow+'</div><div class="mrow">'+mrow+'</div>';
   const body = list.length===0
     ? (tabDone ? '<div class="empty"><h3>런칭 후 2주가 지난 제품이 없습니다</h3><p>런칭일로부터 2주가 지나면 제품이 자동으로 이곳으로 옮겨집니다.</p></div>' : '<div class="empty"><h3>진행 중인 제품이 없습니다</h3><p>오른쪽 위 ‘＋ 신제품 추가’로 첫 제품을 만들면 표준 공정이 담긴 일정표가 생깁니다.</p></div>')
-    : '<div class="board-scroll"><div class="ptable"><div class="prow head"><div>제품</div><div>런칭</div><div>담당</div><div>다음 일정</div><div><div class="axis2">'+axis+'</div></div></div>'+rows+'</div></div>';
+    : '<div class="board-scroll"><div class="ptable"><div class="prow head"><div class="phead"><span>순번</span><span>고유번호</span><span></span><span>제품</span></div><div>런칭</div><div>담당</div><div>다음 일정</div><div><div class="axis2">'+axis+'</div></div></div>'+rows+'</div></div>';
   main.innerHTML = '<section class="home"><div class="home-head"><div><h2>신제품 개발 일정</h2></div><div class="spacer"></div>'+
     '<div class="filters">'+
       ddHtml("q","출시","출시 분기 필터", ["전체",...quarters].map(o=>({v:o, n:o==="전체"?null:list.filter(p=>qOf(p)===o).length})), S.q)+
@@ -2037,9 +2071,11 @@ function openNewProduct(){
     d.querySelectorAll('input[name="n-mode"],#n-src,#n-launch,#n-snap').forEach(el=>el.addEventListener("input",upd));
     $("#n-pick-list").addEventListener("change",upd);
     upd();
-    $("#n-create").addEventListener("click",()=>{
+    $("#n-create").addEventListener("click",async ()=>{
       const name=$("#n-name").value.trim(); if(!name){ toast("제품명을 입력해 주세요."); $("#n-name").focus(); return; }
       const sel=picked(); if(!sel.length){ toast("공정을 하나 이상 선택해 주세요."); return; }
+      const btn=$("#n-create"); if (btn.disabled) return; btn.disabled=true;
+      let code=""; try { code = window.npdpNextCode ? await window.npdpNextCode() : ""; } catch(e){ code=""; }
       const id=uid("p"), owner=$("#n-owner").value.trim(), order=Math.max(0,...list.map(p=>p.order||0))+10;
       const {L, shift}=plan(); const snap=$("#n-snap")?.checked;
       let tasks;
@@ -2048,7 +2084,7 @@ function openNewProduct(){
       } else {
         tasks = sel.map(i=>({id:uid("t"),main:TEMPLATE[i].main,sub:TEMPLATE[i].sub,proc:TEMPLATE[i].proc,bars:[]}));
       }
-      const np={id,name,owner,order,tasks,createdAt:new Date().toISOString()};
+      const np={id,name,owner,order,tasks,createdAt:new Date().toISOString()}; if (code) np.code=code;
       if (L!==null && !allBars(np).some(({t})=>isLaunchTask(t))) launchTaskOf(np,true).bars.push({id:uid("b"),start:ds(L),end:ds(L),label:"런칭",done:false});
       commit(id,()=>{ S.products[id]=np; },"‘"+name+"’ 일정표를 만들었습니다.");
       closeDrawer(); nav(URLP.product(id));
@@ -2149,9 +2185,9 @@ function openHelp(){
 }
 async function exportCsv(p){
   const q = v => '"'+String(v??"").replace(/"/g,'""')+'"';
-  const lines=[["제품","담당","대분류","중분류","공정","시작","종료","기간(일)","내용","완료"].map(q).join(",")];
-  p.tasks.forEach(t=>{ if(!(t.bars||[]).length) lines.push([p.name,p.owner,t.main,t.sub,t.proc,"","","","",""].map(q).join(","));
-    (t.bars||[]).forEach(b=>lines.push([p.name,p.owner,t.main,t.sub,t.proc,b.start,b.end,span(b),b.label,b.done?"Y":""].map(q).join(","))); });
+  const lines=[["고유번호","제품","담당","대분류","중분류","공정","시작","종료","기간(일)","내용","완료"].map(q).join(",")];
+  p.tasks.forEach(t=>{ if(!(t.bars||[]).length) lines.push([p.code||"",p.name,p.owner,t.main,t.sub,t.proc,"","","","",""].map(q).join(","));
+    (t.bars||[]).forEach(b=>lines.push([p.code||"",p.name,p.owner,t.main,t.sub,t.proc,b.start,b.end,span(b),b.label,b.done?"Y":""].map(q).join(","))); });
   const data = "﻿"+lines.join("\r\n");
   if (!S.dl) { toast("이 화면에서는 파일 저장을 지원하지 않습니다."); return; }
   try { await S.dl.save({filename:p.name.replace(/[\\/:*?"<>|]/g,"_")+"_일정.csv", data}); }
