@@ -932,6 +932,8 @@ const LEGAL_HOL = {
 };
 const WD = ["일","월","화","수","목","금","토"];
 const holName = k => LEGAL_HOL[k] || "회사 휴무";
+/* 일정표(간트) 빨간날: 회사 휴무 목록 + 법정 공휴일(주말과 겹쳐도 표시) */
+const isHol = k => HOLIDAYS.has(k) || !!LEGAL_HOL[k];
 
 /* ---------- date helpers (day numbers, UTC-safe) ---------- */
 const DAY = 86400000;
@@ -1385,14 +1387,14 @@ function renderProduct(pid){
       const b=Math.min(hi+1, Math.round(nm.getTime()/DAY)); const m=d.getUTCMonth()+1;
       const wpx=(b-a)*px; const txt = wpx < 34 ? (wpx<16?"":m+"") : ((m===1||a===lo)&&wpx>=78 ? d.getUTCFullYear()+"년 ":"")+m+"월";
       scale += '<div class="mo" style="left:'+x(a)+'px;width:'+(b-a)*px+'px">'+txt+'</div>'; d.setUTCMonth(d.getUTCMonth()+1); } }
-  if (px >= 16) { for (let n=lo;n<=hi;n++){ const w=wday(n), hol=HOLIDAYS.has(ds(n));
+  if (px >= 16) { for (let n=lo;n<=hi;n++){ const w=wday(n), hol=isHol(ds(n));
       scale += '<div class="dy num '+(hol?"hol":(w===0||w===6?"we":""))+'" style="left:'+x(n)+'px;width:'+px+'px"'+(hol?' title="'+esc(holName(ds(n)))+'"':'')+'>'+new Date(n*DAY).getUTCDate()+'</div>'; } }
   else if (px >= 5) { for (let n=lo;n<=hi;n++) if (wday(n)===1) scale += '<div class="dy num" style="left:'+x(n)+'px;width:'+7*px+'px;justify-content:flex-start;padding-left:3px">'+md(n)+'</div>'; }
   if (TODAY>=lo && TODAY<=hi) scale += '<div class="todaytag" style="left:'+(x(TODAY)+px/2)+'px">오늘</div>';
 
   // background layer
   let bg = "";
-  if (px >= 4) for (let n=lo;n<=hi;n++){ const w=wday(n), hol=HOLIDAYS.has(ds(n)); if(hol||w===0||w===6) bg+='<div class="col '+(hol?"hol":"we")+'" style="left:'+x(n)+'px;width:'+px+'px"></div>'; }
+  if (px >= 4) for (let n=lo;n<=hi;n++){ const w=wday(n), hol=isHol(ds(n)); if(hol||w===0||w===6) bg+='<div class="col '+(hol?"hol":"we")+'" style="left:'+x(n)+'px;width:'+px+'px"></div>'; }
   if (px*7 >= 14) for (let n=lo+((8-wday(lo))%7); n<=hi; n+=7){ if (new Date(n*DAY).getUTCDate()!==1) bg+='<div class="wline" style="left:'+x(n)+'px"></div>'; }
   { const d=new Date(lo*DAY); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()+1); while(d.getTime()/DAY<=hi){ bg+='<div class="mline" style="left:'+x(Math.round(d.getTime()/DAY))+'px"></div>'; d.setUTCMonth(d.getUTCMonth()+1);} }
   if (TODAY>=lo && TODAY<=hi) bg += '<div class="tline" style="left:'+(x(TODAY)+px/2-1)+'px"></div>';
@@ -1400,7 +1402,7 @@ function renderProduct(pid){
   // 공휴일 이름: 스크롤해도 헤더 아래에 붙어 따라 내려오는 얇은 세로 글씨
   let hn = "";
   if (px >= 9) { const fs = Math.max(9, Math.min(11, Math.floor(px-1)));
-    for (let n=lo;n<=hi;n++){ const k=ds(n); if (!HOLIDAYS.has(k)) continue;
+    for (let n=lo;n<=hi;n++){ const k=ds(n); if (!isHol(k)) continue;
       hn += '<span class="hn" style="left:'+x(n)+'px;width:'+px+'px;font-size:'+fs+'px"><i>'+esc(holName(k))+'</i></span>'; } }
 
   // rows
