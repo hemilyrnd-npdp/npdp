@@ -231,6 +231,15 @@ button.thumb:hover{border-color:var(--accent)}
 .ei-l2{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-size:11.5px}
 .ei-l2 i{font-style:normal;color:var(--faint)}
 .ei-none{color:var(--muted)}
+.ei-scroll{overflow-x:auto;min-width:0}
+.ei-tbl{border-collapse:collapse;width:100%;font-size:12px}
+.ei-tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;padding:3px 10px 5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.ei-tbl td{padding:5px 10px 5px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.ei-tbl tr.x td{opacity:.5}
+.ei-tbl .ei-nm{font-weight:600;overflow-wrap:anywhere}
+.ei-code.none{color:var(--faint)}
+.ei-link{background:none;border:0;padding:0;font:inherit;color:var(--c1);text-decoration:underline;cursor:pointer}
+.erp-pop .ei-time{display:block;margin:0}
 .erp-unit{font-size:13px;padding:7px 10px;border-radius:7px;background:var(--sunk);border:1px solid var(--line)}
 .erp-hint{font-size:11.5px;color:var(--warn);margin-top:5px}
 main:has(> .guide){overflow-y:auto;display:block;scrollbar-gutter:stable}
@@ -1826,7 +1835,8 @@ const ERP_URL = ERP_ORIGIN + '/cls/cls_item_req.asp?mode=new&src=npdp';
 const ERP_WIN_W = 1000, ERP_WIN_H = 1200;
 const ERP_LEVELS = [["SET","세트·카톤"],["CASE","케이스"],["UNIT","낱개(파우치)"],["ETC","기타"]];
 const ERP_ST = { W:"작성중", R:"요청됨", A:"승인", D:"등록완료", J:"반려", X:"취소" };
-const ERP = { win:null, pending:null, timer:null, pid:null, wait:null, closeOnInfo:false, infoOpen:false };
+const ERP = { win:null, pending:null, timer:null, pid:null, wait:null, closeOnInfo:false, infoOpen:false, sync:{ win:null, code:null, timer:null } };
+const ERP_SYNC_NAME = 'erpItemReqSync';
 const erpCodeOk = c => /^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$/.test(String(c||""));
 const erpReqNoOk = s => /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(String(s||""));
 const cut = (s, n) => { s = String(s ?? "").trim(); return [...s].length > n ? [...s].slice(0, n).join("") : s; };
@@ -1925,37 +1935,65 @@ function erpInfoHtml(p){ return (S.canWrite && erpCodeOk(p.code)) ? '<span class
 function erpBadgeEls(code){ return erpHist(code).map(r=>{ const b = erpEl("span", "erp-badge "+erpStCls(r.status||"W"), erpRecNo(r)+" "+erpRecName(r));
   b.title = "ERP 요청번호 "+(r.reqNo||"")+" · "+(r.at?new Date(r.at).toLocaleString("ko-KR"):""); return b; }); }
 function renderErpBadges(p){ const box=document.getElementById("erp-badges"); if (!box || !p || !p.code) return; box.replaceChildren(...erpBadgeEls(p.code)); }
-/* [ERP 품목정보] 박스: 요약 버튼을 누르면 요청번호별 한 줄씩 펼쳐진다 (일정표 높이는 그대로) */
+/* 요약·정렬: 등록완료 먼저, 그다음 요청번호 내림차순 */
+function erpSorted(code){
+  return erpHist(code).slice().sort((a,b)=>((b.status==="D")-(a.status==="D")) || String(b.reqNo||"").localeCompare(String(a.reqNo||"")));
+}
+function erpSummary(list){
+  if (!list.length) return "ERP 요청 없음";
+  const f = list[0], more = list.length > 1 ? " 외 "+(list.length-1)+"건" : "";
+  if (f.status === "D") return list.length > 1 ? "품목코드 "+(f.itemCode1 || "(미등록)")+more : "품목코드 "+(f.itemCode1 || "(미등록)")+" · "+erpRecName(f);
+  return erpRecNo(f)+" · "+erpRecName(f)+more;
+}
+const erpSyncKey = code => "npdp.erpSync." + code;
+function erpSyncedAt(code){ try { return localStorage.getItem(erpSyncKey(code)) || ""; } catch(e){ return ""; } }
+/* [ERP 품목정보]: 버튼을 누르면 ERP 동기화 창(조회 전용)이 잠깐 열려 이 제품의 모든 요청을 가져온다. 클릭 핸들러에서 직접 호출 */
+function erpSync(p){
+  if (!p || !erpCodeOk(p.code)) return;
+  const w = openErpWindow(ERP_ORIGIN + '/cls/cls_item_req.asp?act=npdpsync&npd=' + encodeURIComponent(p.code), ERP_SYNC_NAME, 600, 500);
+  if (!w) { toast(ERP_POPUP_MSG); return; }
+  const y = ERP.sync; y.win = w; y.code = p.code; clearTimeout(y.timer);
+  y.timer = setTimeout(()=>{ y.code = null; toast("ERP에서 응답이 없습니다. ERP에 로그인한 뒤 다시 눌러 주세요."); }, 10000);
+  toast("ERP 요청 목록을 가져오는 중…");
+}
+/* [ERP 품목정보] 박스: 버튼 = 요약, 펼치면 품목코드 기준 목록 (일정표 높이는 그대로) */
 function renderErpInfo(p){
   const host = document.getElementById("erp-info"); if (!host || !p || !p.code || host.dataset.code !== p.code) return;
-  const hist = erpHist(p.code), last = hist[hist.length-1];
+  const list = erpSorted(p.code);
   host.replaceChildren();
   const btn = erpEl("button", "btn erp-info-btn"); btn.type = "button"; btn.setAttribute("aria-expanded", String(!!ERP.infoOpen));
-  btn.append(erpEl("span", "", "ERP 품목정보"), erpEl("span", "ei-sum", last ? erpRecNo(last)+" "+erpRecName(last)+(hist.length>1 ? " 외 "+(hist.length-1)+"건" : "") : "ERP 요청 없음"));
-  btn.addEventListener("click", ()=>{ ERP.infoOpen = !ERP.infoOpen; renderErpInfo(p); });
+  btn.title = "ERP 창을 잠깐 열어 이 제품의 요청 목록을 가져옵니다 (조회만 합니다)";
+  btn.append(erpEl("span", "", "ERP 품목정보"), erpEl("span", "ei-sum", erpSummary(list)));
+  btn.addEventListener("click", ()=>{
+    if (ERP.infoOpen) { ERP.infoOpen = false; renderErpInfo(p); return; }
+    ERP.infoOpen = true; erpSync(p); renderErpInfo(p); });
   host.append(btn);
   if (!ERP.infoOpen) return;
   const pop = erpEl("div", "erp-pop"); pop.setAttribute("role", "group"); pop.setAttribute("aria-label", "ERP 품목정보");
-  const times = hist.map(r=>r.updatedAt).filter(Boolean).sort(), head = erpEl("div", "ei-head");
-  head.append(erpEl("b", "", "ERP 품목정보"), erpEl("span", "ei-time", "ERP 정보 기준 시각: "+(times.length ? times[times.length-1] : "—")));
-  const rb = erpEl("button", "btn", "ERP 정보 새로고침"); rb.type = "button"; rb.disabled = !hist.some(r=>erpReqNoOk(r.reqNo));
-  rb.title = "ERP 상세 화면을 한 번 열어 최신 값을 받아옵니다 (조회만 합니다)";
-  rb.addEventListener("click", ()=>{ const r = [...hist].reverse().find(x=>erpReqNoOk(x.reqNo)); if (r) erpRefresh(r); });
-  head.append(rb); pop.append(head);
-  if (!hist.length) pop.append(erpEl("div", "ei-none", "ERP 요청 없음"));
-  hist.forEach(r=>{
-    const row = erpEl("div", "ei-row"), l1 = erpEl("div", "ei-l1");
-    const fin = r.nameFinal || "", nm = fin || r.nameTemp || "";
-    l1.append(erpEl("b", "ei-no num", erpRecNo(r)), erpEl("span", "erp-badge "+erpStCls(r.status||"W"), erpRecName(r)), erpEl("span", "ei-nm", nm ? nm+(fin ? "" : " (가칭)") : "—"));
-    const act = erpEl("span", "ei-act");
-    if (r.itemCode && /^[A-Za-z0-9._-]{1,40}$/.test(r.itemCode)) { const v = erpEl("button", "btn", "품목정보 보기"); v.type = "button"; v.addEventListener("click", ()=>erpOpenDashboard(r.itemCode)); act.append(v); }
-    if (erpReqNoOk(r.reqNo)) { const v = erpEl("button", "btn ghost", "↻"); v.type = "button"; v.title = "이 요청만 ERP에서 새로 읽기"; v.setAttribute("aria-label", r.reqNo+" 새로고침"); v.addEventListener("click", ()=>erpRefresh(r)); act.append(v); }
-    l1.append(act);
-    const l2 = erpEl("div", "ei-l2");
-    [["품목코드", r.itemCode1 || r.itemCode], ["규격", r.spec], ["단위", r.unit], ["품목구분", r.itemType], ["조달구분", r.supply], ["관리부서", r.busor], ["갱신", r.updatedAt]].forEach(([k, v])=>{
-      const s = erpEl("span"); s.append(erpEl("i", "", k), document.createTextNode(" "+(v || "—"))); l2.append(s); });
-    row.append(l1, l2); pop.append(row);
-  });
+  const head = erpEl("div", "ei-head");
+  head.append(erpEl("b", "", "ERP 품목정보"));
+  const rb = erpEl("button", "btn", "ERP 정보 새로고침"); rb.type = "button"; rb.title = "ERP에서 다시 가져옵니다 (조회만 합니다)";
+  rb.addEventListener("click", ()=>erpSync(p)); head.append(rb); pop.append(head);
+  if (!list.length) pop.append(erpEl("div", "ei-none", "ERP 요청 없음"));
+  else {
+    const tbl = erpEl("table", "ei-tbl"), thead = erpEl("thead"), tr0 = erpEl("tr");
+    ["품목코드", "요청번호", "상태", "품목명", "규격", "단위"].forEach(h=>tr0.append(erpEl("th", "", h)));
+    thead.append(tr0); tbl.append(thead);
+    const tb = erpEl("tbody");
+    list.forEach(r=>{
+      const tr = erpEl("tr", r.status === "X" ? "x" : "");
+      const c = erpEl("td", "ei-code num");
+      if (r.itemCode1) {
+        if (r.itemCode && /^[A-Za-z0-9._-]{1,40}$/.test(r.itemCode)) { const a = erpEl("button", "ei-link", r.itemCode1); a.type = "button"; a.title = "ERP 품목 대시보드 열기"; a.addEventListener("click", ()=>erpOpenDashboard(r.itemCode)); c.append(a); }
+        else c.textContent = r.itemCode1;
+      } else { c.textContent = "(미등록)"; c.classList.add("none"); }
+      const st = erpEl("td"); st.append(erpEl("span", "erp-badge "+erpStCls(r.status||"W"), erpRecName(r)));
+      tr.append(c, erpEl("td", "num", erpRecNo(r)), st, erpEl("td", "ei-nm", r.nameFinal || r.nameTemp || "—"), erpEl("td", "", r.spec || "—"), erpEl("td", "", r.unit || "—"));
+      tb.append(tr); });
+    tbl.append(tb); const wrap = erpEl("div", "ei-scroll"); wrap.append(tbl); pop.append(wrap);
+  }
+  const at = erpSyncedAt(p.code);
+  pop.append(erpEl("div", "ei-time", "ERP 정보 가져온 시각: "+(at ? new Date(at).toLocaleString("ko-KR") : "—")));
   host.append(pop);
   const r = btn.getBoundingClientRect();
   pop.style.top = (r.bottom + 4) + "px"; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
@@ -1973,27 +2011,42 @@ function erpOpenDashboard(itemCode){
   const w = openErpWindow(ERP_ORIGIN + '/stock/product_dashboard.asp?itemcode=' + encodeURIComponent(itemCode), 'erpItemView', 1200, 1000);
   if (!w) toast(ERP_POPUP_MSG);
 }
-/* ERP 상세(조회 전용)를 같은 erpItemReq 창으로 열어 ERP_ITEM_REQ_INFO 를 받는다. 클릭 핸들러에서 직접 호출 */
-function erpRefresh(rec){
-  if (!erpReqNoOk(rec.reqNo)) return;
-  const wasOpen = !!(ERP.win && !ERP.win.closed);
-  ERP.pending = null;
-  const w = openErpWindow(ERP_ORIGIN + '/cls/cls_item_req.asp?mode=view&reqno=' + encodeURIComponent(rec.reqNo), 'erpItemReq');
-  if (!w) { toast(ERP_POPUP_MSG); return; }
-  ERP.win = w; ERP.wait = rec.reqNo; ERP.closeOnInfo = !wasOpen;
-  clearTimeout(ERP.timer);
-  ERP.timer = setTimeout(()=>{ ERP.wait = null; ERP.closeOnInfo = false; toast("ERP 상세 화면에서 응답이 없습니다. ERP에 로그인한 뒤 다시 눌러 주세요."); }, 10000);
-  toast("ERP 상세를 여는 중…");
-}
 function erpAfterStore(code){
   const p = Object.values(S.products).find(x=>x.code === code);
   if (p) { renderErpBadges(p); renderErpInfo(p); }
   erpDrawHist(code);
 }
+/* ERP 가 보낸 한 건을 이력에 넣을 값으로 바꾼다 (문자열만, 길이 제한) */
+function erpPatchOf(d){
+  const s = (v, n) => cut((typeof v === "string" || typeof v === "number") ? v : "", n || 100);
+  const st = (typeof d.status === "string" && d.status.length === 1 && "WRADJX".includes(d.status)) ? d.status : "";
+  const patch = { statusName: s(d.statusName, 20) || erpStName(st), nameTemp: s(d.nameTemp), nameFinal: s(d.nameFinal), nameFixed: d.nameFixed === true,
+    itemCode: s(d.itemCode, 40), itemCode1: s(d.itemCode1, 40), erpName: s(d.erpName), spec: s(d.spec), unit: s(d.unit, 20), itemType: s(d.itemType, 30),
+    supply: s(d.supply, 30), busor: s(d.busor, 50), unitQty: s(d.unitQty, 20), barcode: s(d.barcode, 40), reqDate: s(d.reqDate, 40), updatedAt: s(d.updatedAt, 40) };
+  if (st) patch.status = st;
+  if (ERP_LEVELS.some(x=>x[0]===d.packLevel)) patch.packLevel = d.packLevel;
+  if (+d.packSeq > 0) patch.packSeq = Math.floor(+d.packSeq);
+  return patch;
+}
 window.addEventListener("message", e=>{
   if (!ERP_RECV_ORIGINS.includes(e.origin)) return;
-  if (!ERP.win || e.source !== ERP.win) return;
   const d = e.data; if (!d || typeof d !== "object" || d.v !== 1) return;
+  if (d.type === "ERP_ITEM_REQ_LIST") {
+    const y = ERP.sync;
+    if (!y.win || e.source !== y.win || !y.code || d.npdCode !== y.code || !Array.isArray(d.items)) return;
+    const code = y.code; clearTimeout(y.timer); y.code = null;
+    let n = 0;
+    d.items.slice(0, 200).forEach(it=>{
+      if (!it || typeof it !== "object" || !erpReqNoOk(it.reqNo)) return;
+      if (it.npdCode != null && it.npdCode !== code) return;
+      erpUpsert(code, cut(it.reqNo, 40), erpPatchOf(it)); n++; });
+    try { localStorage.setItem(erpSyncKey(code), new Date().toISOString()); } catch(_){}
+    erpAfterStore(code);
+    toast(n ? "ERP 요청 "+n+"건을 가져왔습니다." : "ERP 요청 없음");
+    const w = y.win; setTimeout(()=>{ try { if (w && !w.closed) w.close(); } catch(_){} }, 400);
+    return;
+  }
+  if (!ERP.win || e.source !== ERP.win) return;
   if (d.type === "ERP_READY") { clearTimeout(ERP.timer); erpSend(); erpSay("ERP 창에 값을 보냈습니다. ERP 창에서 확인하고 저장하세요."); return; }
   if (d.type === "ERP_ITEM_REQ_SAVED") {
     if (!erpCodeOk(d.npdCode) || !erpReqNoOk(d.reqNo)) return;
@@ -2008,15 +2061,7 @@ window.addEventListener("message", e=>{
   if (d.type === "ERP_ITEM_REQ_INFO") {
     if (!erpCodeOk(d.npdCode) || !erpReqNoOk(d.reqNo)) return;
     if (!Object.values(S.products).some(x=>x.code === d.npdCode)) return;
-    const s = (v, n) => cut((typeof v === "string" || typeof v === "number") ? v : "", n || 100);
-    const st = (typeof d.status === "string" && d.status.length === 1 && "WRADJX".includes(d.status)) ? d.status : "";
-    const patch = { statusName: s(d.statusName, 20) || erpStName(st), nameTemp: s(d.nameTemp), nameFinal: s(d.nameFinal), nameFixed: d.nameFixed === true,
-      itemCode: s(d.itemCode, 40), itemCode1: s(d.itemCode1, 40), erpName: s(d.erpName), spec: s(d.spec), unit: s(d.unit, 20), itemType: s(d.itemType, 30),
-      supply: s(d.supply, 30), busor: s(d.busor, 50), unitQty: s(d.unitQty, 20), barcode: s(d.barcode, 40), updatedAt: s(d.updatedAt, 40) };
-    if (st) patch.status = st;
-    if (ERP_LEVELS.some(x=>x[0]===d.packLevel)) patch.packLevel = d.packLevel;
-    if (+d.packSeq > 0) patch.packSeq = Math.floor(+d.packSeq);
-    const reqNo = cut(d.reqNo, 40); erpUpsert(d.npdCode, reqNo, patch);
+    const reqNo = cut(d.reqNo, 40); erpUpsert(d.npdCode, reqNo, erpPatchOf(d));
     erpAfterStore(d.npdCode);
     if (ERP.wait === reqNo) {
       clearTimeout(ERP.timer); ERP.wait = null; toast("ERP 정보를 갱신했습니다: "+reqNo);
@@ -2562,7 +2607,7 @@ async function exportCsv(p){
 }
 
 /* ---------- 가이드 (BASE+"guide", BASE+"guide/erp") ---------- */
-const GUIDE_VER = "2026.12.17";
+const GUIDE_VER = "2026.12.18";
 const gm = n => '<i class="gm" aria-label="'+n+'번">'+n+'</i>';
 const gStep = (n, h, b) => '<li class="gstep">'+gm(n)+'<div><b>'+h+'</b>'+(b?'<p>'+b+'</p>':'')+'</div></li>';
 function guideNpdp(){
@@ -2660,7 +2705,7 @@ function guideErp(){
     '<p>반려되면 ERP에서 수정한 뒤 다시 요청합니다. 품목명은 확정 전까지 가칭입니다.</p>')],
   ['again','다른 코드로 또 등록', sec('again','같은 제품을 다른 코드로 또 등록','<p>요청 중이거나 등록완료된 제품도 <b>[다른 코드로 추가 요청]</b>을 누르면 새 요청이 만들어집니다. 순번은 ERP가 자동으로 매깁니다.</p>')],
   ['seen','NPDP에 보이는 것', sec('seen','NPDP에 보이는 것','<p>이 브라우저에서 보낸 요청의 요청번호와 상태가 제품 화면에 보입니다. 승인·반려·등록완료 결과와 실제 품목코드는 ERP의 품목등록요청 목록에서 확인합니다.</p>'+
-    '<p class="gnote">제품 화면의 <b>ERP 품목정보 › ERP 정보 새로고침</b>을 누르면 ERP 상세가 한 번 열리고 최신 상태·품목코드가 NPDP에 반영됩니다. 화면의 ‘ERP 정보 기준 시각’이 오래됐다면 다시 새로고침하세요.</p>')]
+    '<p class="gnote">제품 화면의 <b>ERP 품목정보</b> 버튼을 누르면 작은 ERP 창이 잠깐 열렸다 닫히면서, 이 제품으로 만든 <b>모든 요청</b>과 등록된 <b>품목코드</b>가 NPDP에 반영됩니다(조회만 합니다). ‘ERP 정보 가져온 시각’이 오래됐다면 [ERP 정보 새로고침]을 누르세요.</p>')]
   ];
 }
 
