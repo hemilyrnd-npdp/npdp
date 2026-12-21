@@ -790,6 +790,10 @@ mark.rm-hl{background:#ffe58a;color:#1d2420;border-radius:3px;padding:0 1px}
 .ct-drawer .ct-dh{padding-top:4px}
 @media (max-width:1099px){.ct{overflow:auto}.ct-body{display:block}.ct-rail{flex-direction:row;flex-wrap:wrap;gap:2px;margin:2px 0 8px}.ct-rail button{padding:3px 7px}.ct-detail{display:none}.ct-list{overflow:visible}}
 @media (max-width:760px){.ct{padding:10px 12px 24px}.ct-pcs{grid-template-columns:1fr}}
+.ct-hint{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:9px 13px;font-size:13px;line-height:1.5;flex:none}
+.ct-hint .linkbtn{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.ct-pp small{color:var(--faint);font-size:12px}
+.ct-dept{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -3034,6 +3038,19 @@ const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const ctCho = s => { let o=""; for (const ch of String(s||"")) { const c=ch.charCodeAt(0)-0xAC00; o += (c>=0 && c<11172) ? CHO[Math.floor(c/588)] : ch.toLowerCase(); } return o; };
 const ctBare = s => String(s||"").replace(/㈜|\(주\)|\(유\)|주식회사|유한회사|농업회사법인|재단법인|사단법인|\(재\)|\(사\)/g,"").replace(/\s+/g," ").trim();
 const ctKey = s => ctBare(s).toLowerCase().replace(/[\s·.,\-_/()]/g,"");
+const CT_DEPT = /(본부|팀|부서|[가-힣]부$|실$|센터|연구소|연구원$|공장|지점|지사|사업부|파트|영업|구매|물류|생산|품질|개발|마케팅|홍보|기획|재무|총무|경영|R&D|QA|QC|sales|marketing|사무소|본사|담당|TF)/i;
+function ctSplit(co){ /* 업체명 → [기본 업체명, 부서] : 앞에서부터 부서 낱말·'/'·괄호가 나오기 전까지를 업체명으로 본다 */
+  const t = ctBare(co).split(" "); const base = [t[0]]; let i = 1;
+  for (; i < t.length; i++) { const w = t[i]; if (w==="/" || /^[(\[]/.test(w) || CT_DEPT.test(w)) break; base.push(w); }
+  return [base.join(" ").replace(/[\/,]+$/,"").trim(), t.slice(i).join(" ").replace(/^\/\s*/,"").trim()];
+}
+const ctNorm = s => String(s||"").toLowerCase().replace(/㈜|\(주\)|주식회사/g,"").replace(/[\s·.,\-_/()\[\]&'"]/g,"");
+function ctBigram(a, b){ /* 두 글의 겹치는 두 글자 묶음 비율(0~1) — 오타·띄어쓰기 차이 흡수 */
+  if (a.length < 2 || b.length < 2) return a && b.includes(a) ? 1 : 0;
+  const A = new Map(); for (let i=0;i<a.length-1;i++){ const g=a.slice(i,i+2); A.set(g,(A.get(g)||0)+1); }
+  let hit = 0; for (let i=0;i<b.length-1;i++){ const g=b.slice(i,i+2), n=A.get(g); if (n) { hit++; A.set(g,n-1); } }
+  return 2*hit/((a.length-1)+(b.length-1));
+}
 const ctDigits = s => String(s||"").replace(/\D/g,"");
 function ctIni(s){
   const ch = ctBare(s).replace(/^[\s"'“‘\[(]+/,"").charAt(0); if (!ch) return "#";
@@ -3061,18 +3078,20 @@ function ctPrep(headers, rows){
   const G = {}; Object.keys(I).forEach(k=>G[k]=g(k));
   const people = rows.map(r=>{
     const p = { row:r[0], cat:G.cat(r), co:G.co(r)||"(업체명 없음)", nm:G.nm(r), hp:G.hp(r), tel:G.tel(r), fax:G.fax(r), em:G.em(r), ad:G.ad(r), fac:G.fac(r), web:G.web(r), memo:G.memo(r) };
-    p.retired = /퇴사|퇴직/.test(p.nm); p.m = ctMemo(p.memo);
+    p.retired = /퇴사|퇴직/.test(p.nm); p.m = ctMemo(p.memo); [p.base, p.dept] = ctSplit(p.co);
     p.last = p.m.dates.reduce((a,d)=>d.d>a?d.d:a,"");
     p.s = { co:(p.co+" "+p.web).toLowerCase(), person:p.nm.toLowerCase(), contact:(p.em+" "+p.hp+" "+p.tel+" "+p.fax).toLowerCase(),
       addr:(p.ad+" "+p.fac).toLowerCase(), memo:p.memo.toLowerCase() };
     p.s.all = Object.values(p.s).join(" \u0001 ")+" \u0001 "+p.cat.toLowerCase();
+    p.n = {}; Object.keys(p.s).forEach(k=>p.n[k] = ctNorm(p.s[k]));
     p.dg = ctDigits(p.hp+" "+p.tel+" "+p.fax); p.cho = { co:ctCho(ctBare(p.co)), person:ctCho(p.nm) };
     return p; });
   const map = new Map();
-  people.forEach(p=>{ const k = ctKey(p.co) || "#"+p.row; if (!map.has(k)) map.set(k, { key:k, people:[] }); map.get(k).people.push(p); });
+  people.forEach(p=>{ const k = ctKey(p.base) || ctKey(p.co) || "#"+p.row; if (!map.has(k)) map.set(k, { key:k, people:[] }); map.get(k).people.push(p); });
   const groups = [...map.values()].map(gr=>{
     const P = gr.people, most = f => { const c={}; P.forEach(p=>{ const v=f(p); if (v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""; };
-    gr.co = most(p=>p.co); gr.cat = most(p=>p.cat) || "기타"; gr.web = most(p=>p.web);
+    const whole = P.filter(p=>!p.dept); gr.co = whole.length ? whole.map(p=>p.co).sort((a,b)=>whole.filter(p=>p.co===b).length-whole.filter(p=>p.co===a).length)[0] : P[0].base;
+    gr.depts = [...new Set(P.map(p=>p.dept).filter(Boolean))]; gr.nn = ctNorm(gr.co+" "+P.map(p=>p.co).join(" ")); gr.cat = most(p=>p.cat) || "기타"; gr.web = most(p=>p.web);
     gr.region = most(p=>ctRegion(p.ad)) || most(p=>ctRegion(p.fac));
     gr.last = P.reduce((a,p)=>p.last>a?p.last:a,""); gr.ini = ctIni(gr.co); gr.sortName = ctBare(gr.co);
     gr.active = P.filter(p=>!p.retired).length; gr.rowMin = Math.min(...P.map(p=>p.row));
@@ -3101,20 +3120,22 @@ function ctStatus(){
   m.textContent = CT.loading ? "거래처를 불러오는 중…" : CT.groups ? ("시트 기준 "+new Date(CT.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 불러옴 · 2분마다 자동 갱신") : "";
 }
 function ctTokens(){
-  return CT.q.toLowerCase().split(/\s+/).filter(Boolean).map(t=>({ t, cho:/^[ㄱ-ㅎ]+$/.test(t), dig:/^[\d\-]{3,}$/.test(t) ? ctDigits(t) : "" }));
+  return CT.q.toLowerCase().split(/\s+/).filter(Boolean).map(t=>({ t, n:ctNorm(t), cho:/^[ㄱ-ㅎ]+$/.test(t), dig:/^[\d\-]{3,}$/.test(t) ? ctDigits(t) : "" }));
 }
 function ctMatch(p, tk){
   const sc = CT.scope;
   if (tk.dig && (sc==="all"||sc==="contact") && p.dg.includes(tk.dig)) return true;
   if (tk.cho) { if ((sc==="all"||sc==="co") && p.cho.co.includes(tk.t)) return true; if ((sc==="all"||sc==="person") && p.cho.person.includes(tk.t)) return true; }
-  return (p.s[sc]||p.s.all).includes(tk.t);
+  if ((p.s[sc]||p.s.all).includes(tk.t)) return true;
+  return !!tk.n && (p.n[sc]||p.n.all).includes(tk.n);   /* 띄어쓰기·㈜·문장부호를 빼고 다시 비교 */
 }
 function ctFiltered(){
   const toks = ctTokens(), out = [];
+  CT.fuzzy = false; CT.otherCat = 0;
   CT.groups.forEach(g=>{
-    if (CT.cat && g.cat !== CT.cat) return;
     if (CT.region && g.region !== CT.region) return;
-    if (CT.ini && g.ini !== CT.ini) return;
+    if (!toks.length && CT.ini && g.ini !== CT.ini) return;   /* 검색어가 있으면 초성 바로 가기는 무시 */
+    if (CT.cat && g.cat !== CT.cat && !toks.length) return;
     if (CT.met && !g.last) return;
     let P = CT.retired ? g.people : g.people.filter(p=>!p.retired);
     if (!P.length) return;
@@ -3127,8 +3148,21 @@ function ctFiltered(){
     let rank = 0;
     if (toks.length) { const nm = toks.every(tk=>tk.cho ? ctCho(g.sortName).includes(tk.t) : g.co.toLowerCase().includes(tk.t));
       rank = nm ? (ctBare(g.co).toLowerCase().startsWith(toks[0].t) ? 0 : 1) : hit.some(p=>toks.every(tk=>p.s.person.includes(tk.t) || (tk.cho && p.cho.person.includes(tk.t)))) ? 2 : 3; }
+    if (CT.cat && g.cat !== CT.cat) { CT.otherCat++; return; }
     out.push({ g, P, hit, rank });
   });
+  if (!out.length && toks.length) {   /* 정확히 맞는 곳이 없으면 비슷한 업체·담당자를 보여 준다 */
+    const q = toks.map(t=>t.n).join("");
+    CT.groups.forEach(g=>{
+      if (CT.cat && g.cat !== CT.cat) return;
+      const P = CT.retired ? g.people : g.people.filter(p=>!p.retired); if (!P.length) return;
+      let best = ctBigram(q, ctNorm(g.co)); P.forEach(p=>{ best = Math.max(best, ctBigram(q, ctNorm(p.nm))*0.95); });
+      if (q.length >= 2 && ctNorm(g.co).length >= 2) { const nn = ctNorm(g.co); for (let i=0;i<q.length-1;i++) if (nn.includes(q.slice(i,i+2))) { best = Math.max(best, 0.34); break; } }
+      if (best >= 0.34) out.push({ g, P, hit:P, rank:-best });
+    });
+    out.sort((a,b)=>a.rank-b.rank); CT.fuzzy = out.length > 0;
+    return [out.slice(0, 40), toks];
+  }
   const ko = (a,b)=>a.localeCompare(b,"ko");
   const by = { name:(a,b)=>a.rank-b.rank || ko(a.g.sortName,b.g.sortName), met:(a,b)=>(b.g.last||"").localeCompare(a.g.last||"") || ko(a.g.sortName,b.g.sortName),
     size:(a,b)=>b.P.length-a.P.length || ko(a.g.sortName,b.g.sortName) };
@@ -3147,7 +3181,7 @@ function ctAgo(d){
 }
 function ctRow(x, i, toks){
   const g = x.g, cls = ctCatCls(g.cat), sel = CT.sel===g.key;
-  const names = x.hit.slice(0,4).map(p=>'<span class="ct-pp'+(p.retired?" ret":"")+'">'+ctHl(p.nm||"(이름 없음)",toks)+'</span>').join("");
+  const names = x.hit.slice(0,4).map(p=>'<span class="ct-pp'+(p.retired?" ret":"")+'">'+ctHl(p.nm||"(이름 없음)",toks)+(p.dept?'<small> · '+ctHl(p.dept,toks)+'</small>':"")+'</span>').join("");
   const more = x.P.length > Math.min(4, x.hit.length) ? '<span class="ct-more">'+(x.hit.length<x.P.length && toks.length ? "외 "+(x.P.length-Math.min(4,x.hit.length))+"명" : "+"+(x.P.length-4)+"명")+'</span>' : "";
   let snip = "";
   if (toks.length && (CT.scope==="memo" || CT.scope==="all")) {
@@ -3169,7 +3203,7 @@ function ctCopyBtn(v){ return v ? '<button type="button" class="ct-copy" data-co
 function ctPerson(p){
   const line = (lab, kind, v, copy) => v ? '<div class="ct-f"><span class="ct-fl">'+lab+'</span><span class="ct-fv">'+ctLink(kind,v)+'</span>'+(copy?ctCopyBtn(v):"")+'</div>' : "";
   return '<div class="ct-pc'+(p.retired?" ret":"")+'"><div class="ct-pn">'+esc(p.nm||"(이름 없음)")+(p.retired?'<span class="ct-rt">퇴사</span>':"")+
-    '<a class="ct-src" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+p.row+'" target="_blank" rel="noopener" title="시트의 '+p.row+'행 열기">'+p.row+'행</a></div>'+
+    (p.dept?'<span class="ct-dept">'+esc(p.dept)+'</span>':"")+'<a class="ct-src" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+p.row+'" target="_blank" rel="noopener" title="시트의 '+p.row+'행 열기">'+p.row+'행</a></div>'+
     line("휴대폰","tel",p.hp,true)+line("사무실","tel",p.tel,true)+line("팩스","",p.fax,false)+line("메일","mail",p.em,true)+'</div>';
 }
 function ctDetail(g){
@@ -3183,7 +3217,7 @@ function ctDetail(g){
   const web = g.web ? (/^https?:/i.test(g.web) ? g.web : "http://"+g.web.replace(/^\/+/,"")) : "";
   const wd = d => { const x = new Date(d+"T00:00:00"); return isNaN(x) ? "" : " ("+"일월화수목금토"[x.getDay()]+")"; };
   return '<div class="ct-dh"><span class="ct-cat '+ctCatCls(g.cat)+'">'+esc(g.cat)+'</span>'+(g.region?'<span class="ct-reg">'+esc(g.region)+'</span>':"")+
-    '<h3>'+esc(g.co)+'</h3><div class="ct-dsub">담당자 '+g.active+'명'+(g.people.length>g.active?" · 퇴사 "+(g.people.length-g.active)+"명":"")+(g.last?" · 최근 만남 "+ctDate(g.last)+" ("+ctAgo(g.last)+")":"")+'</div>'+
+    '<h3>'+esc(g.co)+'</h3><div class="ct-dsub">담당자 '+g.active+'명'+(g.depts.length?" · 부서 "+g.depts.length+"곳":"")+(g.people.length>g.active?" · 퇴사 "+(g.people.length-g.active)+"명":"")+(g.last?" · 최근 만남 "+ctDate(g.last)+" ("+ctAgo(g.last)+")":"")+'</div>'+
     '<div class="ct-acts">'+(web?'<a class="btn" href="'+esc(web)+'" target="_blank" rel="noopener">홈페이지</a>':"")+
     '<a class="btn" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+g.rowMin+'" target="_blank" rel="noopener">시트에서 보기</a></div></div>'+
     '<section class="ct-sec"><h4>담당자</h4><div class="ct-pcs">'+P.map(ctPerson).join("")+'</div></section>'+
@@ -3201,9 +3235,11 @@ function ctDrawList(){
   const [L, toks] = ctFiltered(); CT.view = L;
   const np = L.reduce((a,x)=>a+x.P.length,0);
   document.getElementById("ct-count").innerHTML = '업체 <b class="num">'+L.length.toLocaleString("ko-KR")+'</b>곳 · 담당자 <b class="num">'+np.toLocaleString("ko-KR")+'</b>명';
-  box.innerHTML = L.length ? L.slice(0, CT.shown).map((x,i)=>ctRow(x,i,toks)).join("")+
+  const note = CT.fuzzy ? '<div class="ct-hint">‘'+esc(CT.q)+'’와 정확히 같은 곳은 없어, 이름이 비슷한 거래처를 보여 드립니다.</div>' :
+    (CT.otherCat && toks.length ? '<div class="ct-hint">다른 구분에서도 '+CT.otherCat+'곳이 더 검색됩니다. <button type="button" class="linkbtn" data-cat="">전체 구분에서 보기</button></div>' : "");
+  box.innerHTML = L.length ? note+L.slice(0, CT.shown).map((x,i)=>ctRow(x,i,toks)).join("")+
     (L.length > CT.shown ? '<button class="btn rm-more" id="ct-more" type="button">'+Math.min(120, L.length-CT.shown)+'곳 더 보기 (남은 '+(L.length-CT.shown).toLocaleString("ko-KR")+'곳)</button>' : "")
-    : '<div class="empty"><h3>조건에 맞는 거래처가 없습니다</h3><p>검색어를 줄이거나, 구분·지역·초성 조건을 풀어 보세요.</p></div>';
+    : note+'<div class="empty"><h3>조건에 맞는 거래처가 없습니다</h3><p>검색어를 줄이거나, 구분·지역·초성 조건을 풀어 보세요.</p></div>';
   if (!CT.sel && L.length && !COARSE_CT()) CT.sel = L[0].g.key;
   const g = CT.groups.find(g=>g.key===CT.sel);
   document.getElementById("ct-detail").innerHTML = ctDetail(g);
@@ -3230,7 +3266,9 @@ function ctDraw(){
       '<div class="ct-body"><nav class="ct-rail" id="ct-rail" aria-label="초성 바로 가기"></nav><div class="ct-list" id="ct-list"></div><aside class="ct-detail" id="ct-detail" aria-live="polite"></aside></div></div>';
     const root = main.querySelector("#ct-root"), q = root.querySelector("#ct-q");
     q.value = CT.q; let t;
-    q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ CT.q = q.value; CT.shown = 120; CT.sel = null; ctDrawList(); }, 140); });
+    q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ CT.q = q.value; CT.shown = 120; CT.sel = null;
+      if (CT.q.trim() && CT.ini) { CT.ini = ""; root.querySelectorAll("#ct-rail [data-ini]").forEach(b=>{ b.classList.remove("on"); b.setAttribute("aria-pressed","false"); }); }
+      ctDrawList(); }, 140); });
     q.addEventListener("keydown", e=>{ if (e.key==="Escape") { q.value=""; CT.q=""; ctDrawList(); } if (e.key==="Enter" && CT.view && CT.view[0]) { ctPick(CT.view[0].g); } });
     root.querySelector("#ct-reload").addEventListener("click", ()=>ctLoad(true));
     root.addEventListener("click", e=>{
