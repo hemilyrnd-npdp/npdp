@@ -362,6 +362,19 @@ main:has(> .guide){overflow-y:auto;display:block;scrollbar-gutter:stable}
 .tab:hover{color:var(--fg)}
 .tab[aria-current="page"]{color:var(--fg);background:var(--surface);border-color:var(--line-strong)}
 .tab .num{font-weight:500;font-size:12px;opacity:.65;margin-left:2px}
+.drv{max-width:880px}
+.drv-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.drv-head h2{margin:0}
+.drv-note{font-size:12.5px;color:var(--muted);margin:2px 0 10px;line-height:1.55}
+.drv-q{display:block;width:100%;max-width:320px;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit;margin:0 0 10px}
+.drv-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.drv-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--fg);min-width:0}
+.drv-row:first-child{border-top:0}
+.drv-row:hover{background:var(--sunk)}
+.drv-n{width:26px;flex:none;color:var(--faint);font-size:12px;text-align:right}
+.drv-name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.drv-go{flex:none;color:var(--accent);font-weight:600;font-size:12.5px;white-space:nowrap}
+.drv-empty{padding:18px 14px;color:var(--muted);font-size:13px}
 .tabnote{margin-left:auto;font-size:12px;color:var(--faint);padding-bottom:6px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -1303,7 +1316,7 @@ const inflight = {}, dirty = {};
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
   const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|tt|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", wr: BASE+"wr", product: id => BASE+"p/"+encodeURIComponent(id) };
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", wr: BASE+"wr", dp: BASE+"proposal", dg: BASE+"design", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -1316,11 +1329,14 @@ function routeKey(){
   if (/^ct\/?$/.test(rest)) return {view:"ct"};
   if (/^tt\/?$/.test(rest)) return {view:"tt"};
   if (/^wr\/?$/.test(rest)) return {view:"wr"};
+  if (/^proposal\/?$/.test(rest)) return {view:"dp"};
+  if (/^design\/?$/.test(rest)) return {view:"dg"};
   { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
 }
 function route(){
   const r = routeKey();
+  if (S.canWrite===false && (r.view==="rm"||r.view==="ct"||r.view==="tt"||r.view==="wr")) return {view:"home", tab:"active"}; /* 보기 권한: 원료 DB·거래처·트렌드·주간 보고는 열 수 없음 */
   if (r.view==="product" && S.products[r.pid]) return r;
   if (r.view==="product") return {view:"home", tab:"active"};
   return r;
@@ -1613,6 +1629,9 @@ function renderTop(r){
   } else if (r.view==="wr") {
     top.innerHTML = '<div class="brand"><h1>주간 보고</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("wr")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
     wireAcct(top);
+  } else if (r.view==="dp" || r.view==="dg") {
+    top.innerHTML = '<div class="brand"><h1>NPDP 일정 보드</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("home")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
+    wireAcct(top);
   } else if (r.view==="guide") {
     top.innerHTML = '<nav class="crumb"><a href="'+URLP.home+'" class="btn ghost">← 전체 제품</a><span class="sep">/</span><b>가이드</b></nav><div class="spacer"></div>'+ro+acctHtml();
     wireAcct(top);
@@ -1696,8 +1715,8 @@ function renderHome(){
       ddHtml("q","출시","출시 분기 필터", ["전체",...quarters].map(o=>({v:o, n:o==="전체"?null:list.filter(p=>qOf(p)===o).length})), S.q)+
       ddHtml("owner","담당","담당자 필터", owners.map(o=>({v:o, n:o==="전체"?null:list.filter(p=>p.owner===o).length})), S.owner)+
     '</div></div>'+
-    '<nav class="tabs" aria-label="목록 구분"><a href="'+URLP.home+'" class="tab" aria-current="'+(!tabDone?"page":"false")+'">진행 중 <span class="num">'+activeCnt+'</span></a>'+
-      '<a href="'+URLP.archive+'" class="tab" aria-current="'+(tabDone?"page":"false")+'">런칭 완료 <span class="num">'+doneCnt+'</span></a>'+
+    '<nav class="tabs" aria-label="목록 구분"><a href="'+URLP.home+'" class="tab" aria-current="'+(!tabDone?"page":"false")+'">NPDP(진행중) <span class="num">'+activeCnt+'</span></a>'+
+      '<a href="'+URLP.archive+'" class="tab" aria-current="'+(tabDone?"page":"false")+'">NPDP(완료) <span class="num">'+doneCnt+'</span></a>'+drvTabLinks("")+
       (tabDone?'':'<span class="urg-legend" id="urg-legend">※<span class="urg-scale" aria-hidden="true"></span>런칭 임박(90일 이내)</span>')+'</nav>'+
     '<div class="board">'+body+'</div>'+
     '<div class="legend">'+CATS.map(([,n],i)=>'<span><i style="background:var(--c'+i+')"></i>'+n+'</span>').join("")+'<span><i style="background:var(--c6)"></i>기타(원료 대안 등)</span><span><i style="background:var(--today);width:2px"></i>오늘 · ◆ 런칭예정일</span></div></section>';
@@ -3077,7 +3096,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="wr") renderWr(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="wr") renderWr(); else if (r.view==="dp"||r.view==="dg") renderDrv(r.view); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
@@ -3109,7 +3128,33 @@ const RM_ERR = { setup:"원료 DB 연결을 준비하고 있습니다. 중계 �
   bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
   no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요." };
 
+/* ---------- 제안서 · 디자인 (BASE+"proposal", BASE+"design") ----------
+   상품화본부 공용 Google Drive [NPDP공유자료] / 제품명 / 제안서·디자인 폴더로 연결만 한다. 파일은 이 저장소에 두지 않는다.
+   열람 권한은 Drive 공유 설정(개별 메일)이 결정한다. 제품 추가·삭제 시 이 목록을 고쳐 다시 배포한다. [제품명, 제안서 폴더 id, 디자인 폴더 id] */
+const DRV_BASE = "https://drive.google.com/drive/folders/";
+const DRV = [["황성주 박사의 유기농 동결건조 노블 베리 7", "1L9u4cG4hKBK-VvGd8JkYGlCAdV7T7kan", "1BjBxvXcBZiihOw2ZmpAQnTT6xmadFGOx"], ["황성주 박사의 라이프밀 데일리", "1f90wS5cmuVbAjvfQhuFnKuIpkd4dy12t", "1QQ2urGdpFW2X8ciC2Uv6G3QzHGvXUSvk"], ["황성주 박사의 1일 1생식 라이프밀", "1F-eNZCZftQGrJ2qGFCG-9F5DdUZ7XOxc", "1TRylFJhH97OQV3ta9BixilFEJjGAvO3O"], ["황성주 박사의 1일 1생식 라이프밀 [1kg]", "19Wlh-OJ6Bxda3DMsDsdF1iZqMivAQLBs", "1xZE90U84CcgnDsNS9uk8E8j7VJQ7ODkx"], ["황성주 박사의 영양식", "1H_vJ2REsE6ANLdpFUpnkLzZ_31WikvN_", "1Q3XtLCD2IbM6DX0CpC8Bee2_cznzG4gF"], ["황성주 박사의 1일 영양 건강식", "1RcK7Zflt23i2boLIV0s71_3efaNlzSn1", "1qr8Z4ujudbIxvGngUJkRiqK500URPU5O"], ["황성주 박사의 발효건강식", "1zSUIw0AA-fdUihdRbCSneqzHXewmVvfh", "1GeqYQp061SrMqXatpYWqTTjy5-ZZdTzS"], ["황성주 박사의 라이프뮨", "14y4huDU_nwOO6cGCfsagKzwItFH62fMQ", "12LJBz-8gzXqadUOPQqZyPRQLFxqdW9gm"], ["황성주 박사의 Dr. 샐러드", "1wejWaFKIpppUOJNNZhTiw0LFuJYD-B6g", "1Eg4ChZUwpQltc-FW0rKSs24zykIhbMFs"], ["황성주 박사의 Dr. 샐러드V", "1fpU2YOwFBMPDcaRWH3WS_kmbBsTHYLyQ", "1zv1jKj7DigAnBmpMMBq5_huwiaxLyW6Q"], ["황성주 박사의 동결건조 큐브_생식 2종", "1qxXE8dw7drWSaEXeRy5MZ-xy9Yc6gS47", "1ZotPDKbEkwjempUD7izbCDVIpNMHxZTn"], ["황성주 박사의 동결건조 큐브_크림치즈 5종", "1lq5YY81jHrtnXltu8bqRGxly5rjhCFsw", "1Is-sphMnYekRsxqZXSa0PptRoObPUQWp"], ["황성주 박사의 프로틴 골드 HIGH5", "1hhVuzEvpgKuZQzMRR76nRov_oAUl_WY8", "1A---kTQc-2MHyZgvTiORzKHUEvi8UJx0"], ["황성주 박사의 데이 업 프로틴 쉐이크 4종", "1Oydm6x8aOJh59NyMKF9ZEDcBPFXwK_PU", "1tQNo0i8KTCk4f24Y64TVbR0WiXHgECrK"], ["황성주 박사의 데이 업 프로틴 쉐이크 4종 [1kg]", "1rwiYnLhAaO8JXOTBtomLjL4vlbkc1wiG", "1S_HA-jJvyOdfTmhFubBC0cYjPNl8S1VO"], ["황성주 박사의 프로틴스프", "1UoQDALhwsIMBzKK6_QkceOjf63E3PkDP", "1-kwp2jvPKDo95B3oeXxzrkLBjqDAxu9B"], ["황성주 박사의 1일 1프로틴 블랙", "1Tup7fFdtldOy8XJ-ZBRPPnAvhSJyQS4w", "1VO_SO5lWdyxPbv7Q_eXYvNa_aHmbuSe6"], ["프로틴바이트 미니 (가제)", "10Zz0Or_0RUB9LbaW3L4gy5rrmhwwasHh", "1yCYOMIqz7zDKTdo3N_MeWlvFf260VLeS"], ["황성주 박사의 데이 크런치 프로틴바[2종]", "1TLmkaAhQgT2tiOiPtKemO-MgKZzuR9m4", "1BstRUdjO8JMPdr2B85TsGIeXT4gGrfMJ"], ["갓 구운 하루견과", "1QilVYTf9lHAmZv7FjGgOZzSLd_Av7prg", "1aU47bdY_0oOcH1QDAr4z5Gxg3M-2-MiF"], ["Whole Grain 저당 그래놀라", "1-DUPB0iXofoUTLuFOCPNZtQkhYYGdG0c", "1DHHr7tOUHZx3tmdlo1JUX0FzgGSwOgBZ"], ["황성주 박사의 동결건조 과일칩 4종", "1U8tX-caZipd4hNED_0dmOAkFKhfwZcSx", "1rRp2eHbnFQUXl6IgFhAOOZEF1DhWbrf4"], ["황성주 박사의 젤리 3종", "1NECnMqOpEq8bWUwlS4NmyVTnmi0zCyUn", "1x89obfIotS-dpOZE_qh9HxneP3X65He0"], ["황성주 박사의 프룻 젤리 스틱 3종", "1b1qkVLtJsObrtclq4V_r-GELK7bO3N0g", "1VtGXTrv-BLSVqTUEmS0oJdRHFng4JuqB"]];
+function drvTabLinks(cur){
+  return '<a href="'+URLP.dp+'" class="tab" aria-current="'+(cur==="dp"?"page":"false")+'">제안서</a><a href="'+URLP.dg+'" class="tab" aria-current="'+(cur==="dg"?"page":"false")+'">디자인</a>';
+}
+function drvRows(kind, q){
+  const k = kind==="dp" ? 1 : 2, word = kind==="dp" ? "제안서" : "디자인", s = String(q||"").trim().toLowerCase();
+  const list = DRV.filter(r=>!s || r[0].toLowerCase().includes(s));
+  if (!list.length) return '<div class="drv-empty">‘'+esc(q)+'’에 맞는 제품이 없습니다.</div>';
+  return list.map(r=>'<a class="drv-row" href="'+DRV_BASE+encodeURIComponent(r[k])+'" target="_blank" rel="noopener noreferrer"><span class="drv-n num">'+(DRV.indexOf(r)+1)+'</span><span class="drv-name">'+esc(r[0])+'</span><span class="drv-go">'+word+' 폴더 열기 ↗</span></a>').join("");
+}
+function renderDrv(kind){
+  const main = document.getElementById("main"); if (!main) return;
+  const all = sorted(), doneCnt = all.filter(isArchived).length, activeCnt = all.length - doneCnt, word = kind==="dp" ? "제안서" : "디자인";
+  main.innerHTML = '<section class="home drv"><div class="home-head"><div><h2>'+word+'</h2></div></div>'+
+    '<nav class="tabs" aria-label="목록 구분"><a href="'+URLP.home+'" class="tab" aria-current="false">NPDP(진행중) <span class="num">'+activeCnt+'</span></a>'+
+      '<a href="'+URLP.archive+'" class="tab" aria-current="false">NPDP(완료) <span class="num">'+doneCnt+'</span></a>'+drvTabLinks(kind)+'</nav>'+
+    '<p class="drv-note">제품별 '+word+' 폴더입니다. 누르면 Google Drive가 새 탭에서 열립니다. 열리지 않으면 공유받은 Google 계정으로 로그인했는지 확인하고, 권한이 없으면 상품화본부에 요청해 주세요.</p>'+
+    '<input class="drv-q" id="drv-q" type="search" placeholder="제품명 검색" aria-label="제품명 검색" autocomplete="off" value="'+esc(S.drvq||"")+'">'+
+    '<div class="drv-list" id="drv-list">'+drvRows(kind, S.drvq)+'</div></section>';
+  main.querySelector("#drv-q").addEventListener("input", e=>{ S.drvq = e.target.value; main.querySelector("#drv-list").innerHTML = drvRows(kind, S.drvq); });
+}
 function appSwitch(cur){
+  if (S.canWrite===false) return ""; /* 보기 권한: 상단 5개 탭(일정 보드·원료 DB·거래처·트렌드·주간 보고) 숨김 */
   return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a><a href="'+URLP.ct+'"'+(cur==="ct"?' aria-current="page"':'')+'>거래처</a><a href="'+URLP.tt+'"'+(cur==="tt"?' aria-current="page"':'')+'>트렌드</a><a href="'+URLP.wr+'"'+(cur==="wr"?' aria-current="page"':'')+'>주간 보고</a></nav>';
 }
 function rmPrep(headers, rows){
