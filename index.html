@@ -3141,10 +3141,8 @@ function drvRows(kind, q){
 }
 function renderDrv(kind){
   const main = document.getElementById("main"); if (!main) return;
-  const all = sorted(), doneCnt = all.filter(isArchived).length, activeCnt = all.length - doneCnt, word = kind==="dp" ? "제안서" : "디자인";
+  const word = kind==="dp" ? "제안서" : "디자인";
   main.innerHTML = '<section class="home drv"><div class="home-head"><div><h2>'+word+'</h2></div></div>'+
-    '<nav class="tabs" aria-label="목록 구분"><a href="'+URLP.home+'" class="tab" aria-current="false">NPDP(진행중) <span class="num">'+activeCnt+'</span></a>'+
-      '<a href="'+URLP.archive+'" class="tab" aria-current="false">NPDP(완료) <span class="num">'+doneCnt+'</span></a>'+'</nav>'+
     '<p class="drv-note">제품별 '+word+' 폴더입니다. 누르면 Google Drive가 새 탭에서 열립니다. 열리지 않으면 공유받은 Google 계정으로 로그인했는지 확인하고, 권한이 없으면 상품화본부에 요청해 주세요.</p>'+
     '<input class="drv-q" id="drv-q" type="search" placeholder="제품명 검색" aria-label="제품명 검색" autocomplete="off" value="'+esc(S.drvq||"")+'">'+
     '<div class="drv-list" id="drv-list">'+drvRows(kind, S.drvq)+'</div></section>';
