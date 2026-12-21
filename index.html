@@ -3038,7 +3038,7 @@ const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const ctCho = s => { let o=""; for (const ch of String(s||"")) { const c=ch.charCodeAt(0)-0xAC00; o += (c>=0 && c<11172) ? CHO[Math.floor(c/588)] : ch.toLowerCase(); } return o; };
 const ctBare = s => String(s||"").replace(/㈜|\(주\)|\(유\)|주식회사|유한회사|농업회사법인|재단법인|사단법인|\(재\)|\(사\)/g,"").replace(/\s+/g," ").trim();
 const ctKey = s => ctBare(s).toLowerCase().replace(/[\s·.,\-_/()]/g,"");
-const CT_DEPT = /(본부|팀|부서|[가-힣]부$|실$|센터|연구소|연구원$|공장|지점|지사|사업부|부문|파트|영업|구매|물류|생산|품질|개발|마케팅|홍보|기획|재무|총무|경영|R&D|QA|QC|sales|marketing|사무소|본사|담당|TF)/i;
+const CT_DEPT = /(본부|팀|부서|[가-힣]부$|실$|센터|연구소|연구원$|공장|지점|지사|사업부|부문|파트|CFT|모듈|영업|구매|물류|생산|품질|개발|마케팅|홍보|기획|재무|총무|경영|R&D|QA|QC|sales|marketing|사무소|본사|담당|TF)/i;
 /* 업체 묶음 규칙 (2026-12-21 본부장 확정)
    - 부서·사업부·제품군 꼬리말은 떼고 같은 업체로 묶는다 (예: CJ 제일제당 설탕·실수요 → CJ제일제당)
    - 아래 CT_KEEP 은 별도 법인·관계 불명이라 따로 둔다 (본부장 판단 대기)
