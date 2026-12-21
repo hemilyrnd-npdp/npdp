@@ -887,6 +887,104 @@ button.tt-tag{cursor:pointer}
 .tt-ref:hover{background:var(--accent-soft)}
 @media (max-width:1099px){.tt-brief{grid-template-columns:1fr}.tt-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.tt-body{display:block}}
 @media (max-width:760px){.tt-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-th{width:72px;height:72px}}
+
+/* 주간 보고 */
+.wr{flex:1;min-height:0;overflow:auto;box-sizing:border-box;width:100%;padding:16px max(20px,calc((100% - 1560px) / 2)) 40px;font-family:var(--f-ui);--iss:#d23a2c;--foc:#2457c9;--iss-soft:#fdecea;--foc-soft:#e8eefc}
+:root[data-theme="dark"] .wr{--iss:#ff7a6b;--foc:#7aa7ff;--iss-soft:#3a1f1c;--foc-soft:#1c2740}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wr{--iss:#ff7a6b;--foc:#7aa7ff;--iss-soft:#3a1f1c;--foc-soft:#1c2740}}
+.wr-r{color:var(--iss);font-weight:600}.wr-b{color:var(--foc);font-weight:600}.wr-g{color:#1f9a55;font-weight:600}
+.wr-wbar{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+.wr-wbar>.btn{flex:none;font-size:20px;line-height:1;padding:6px 10px}
+.wr-weeks{flex:1;min-width:0;display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.wr-mon{flex:none;align-self:center;font-size:12px;font-weight:800;color:var(--faint);padding:0 2px 0 8px;white-space:nowrap}
+.wr-wk{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:0;min-width:58px;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer}
+.wr-wk b{font-size:15px;letter-spacing:-.01em}
+.wr-wk small{font-size:11px;color:var(--muted);white-space:nowrap}
+.wr-wk:hover{border-color:var(--accent)}
+.wr-wk.live{border-color:var(--accent);border-style:dashed}
+.wr-wk.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.wr-wk.on small{color:rgba(255,255,255,.85)}
+.wr-dot{position:absolute;top:-6px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--iss);color:#fff;font-size:10.5px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
+.wr .rm-search{margin-bottom:14px}
+.wr-sum{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:10px;margin:2px 0 10px}
+.wr-k{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;border-top:4px solid var(--cc,var(--line))}
+.wr-k span{font-size:12px;color:var(--muted);font-weight:700}
+.wr-k b{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.wr-k small{font-size:11.5px;color:var(--faint)}
+.wr-k.main{cursor:default;border-top-color:var(--accent)}
+.wr-k.main b{font-size:21px}
+.wr-k.iss{--cc:var(--iss)}.wr-k.iss b{color:var(--iss)}
+.wr-k.foc{--cc:var(--foc)}.wr-k.foc b{color:var(--foc)}
+.wr-k:disabled{cursor:default;opacity:.6}
+button.wr-k:not(:disabled):hover{border-color:var(--cc)}
+button.wr-k.on{background:color-mix(in srgb,var(--cc) 12%,var(--surface));border-color:var(--cc);box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 30%,transparent)}
+.wr-coop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:12.5px}
+.wr-coop span{color:var(--muted);font-weight:700;margin-right:2px}
+.wr-coop b{font-weight:700;padding:2px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
+.wr-kind{margin:2px 0 6px;font-size:12.5px;color:var(--muted)}
+.wr-note{margin:4px 0 10px;font-size:12.5px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:7px 12px}
+.wr-fl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--fg);margin:6px 0}
+.wr-sec{margin:18px 0 6px}
+.wr-sh{display:flex;align-items:baseline;gap:10px;padding:0 2px 8px;border-bottom:2px solid var(--cc);margin-bottom:12px}
+.wr-sh h3{margin:0;font-size:18px;color:var(--cc);letter-spacing:-.01em}
+.wr-sh span{font-size:12.5px;color:var(--muted)}
+.wr-sh b{margin-left:auto;font-size:13px;color:var(--cc)}
+.wr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:12px}
+.wr-card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;padding:12px 14px 12px;box-shadow:var(--shadow);min-width:0;scroll-margin:90px}
+.wr-card.is-iss{border-color:color-mix(in srgb,var(--iss) 45%,var(--line));border-left-color:var(--iss)}
+.wr-card.flash{animation:wrFlash 2.2s ease-out}
+@keyframes wrFlash{0%,40%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:var(--shadow)}}
+.wr-card header{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+.wr-no{flex:none;width:24px;height:24px;border-radius:7px;background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--cc);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.wr-tt{flex:1;min-width:0}
+.wr-tt h4{margin:0;font-size:15.5px;line-height:1.4;font-weight:700;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.wr-grp{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);background:var(--sunk);border-radius:5px;padding:0 6px;margin-bottom:2px}
+.wr-tags{flex:none;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:45%}
+.wr-tag{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.wr-tag.iss{background:var(--iss);color:#fff}
+.wr-tag.foc{background:var(--foc);color:#fff}
+.wr-tag.new{background:var(--accent-soft);color:var(--accent)}
+.wr-tag.fin{background:var(--sunk);color:var(--muted)}
+.wr-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wr-col{min-width:0;border-radius:9px;padding:8px 10px 9px}
+.wr-col.prev{background:var(--sunk)}
+.wr-col.cur{background:color-mix(in srgb,var(--cc) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--cc) 22%,transparent)}
+.wr-col h5{margin:0 0 5px;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.wr-col.cur h5{color:var(--cc)}
+.wr-ln{font-size:13.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
+.wr-ln.l1{padding-left:2px}
+.wr-ln.l2{padding-left:14px}
+.wr-ln.cn{padding-left:14px;color:var(--muted)}
+.wr-ln.l0{font-weight:600}
+.wr-none{margin:0;color:var(--faint);font-size:13px}
+.wr-faint{color:var(--faint)}
+.wr-card footer{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.wr-dept{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+.wr-empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
+.wr-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:22px 0 8px}
+.wr-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.wr-box h3{margin:0 0 10px;font-size:15px}
+.wr-box.dec{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.wr-boxg{display:flex;flex-direction:column;gap:8px}
+.wr-bi{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:9px;background:var(--sunk)}
+.wr-bd{align-self:flex-start;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.wr-bt{font-size:13.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.wr-blk{margin:30px 0 4px;font-size:17px;padding:8px 12px;border-radius:10px;background:var(--sunk)}
+.wr-sc{font-size:13px;color:var(--muted);margin:0 0 10px}
+.wr-sg{margin:0 0 16px}
+.wr-sg h3{margin:0 0 6px;font-size:15.5px;word-break:keep-all}
+.wr-sg h3 .num{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+.wr-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.wr-hit{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:10px;padding:8px 12px;cursor:pointer}
+.wr-hit:hover{border-color:var(--cc)}
+.wr-hd{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.wr-hd b{font-size:14px;color:var(--fg)}
+.wr-hd em{font-style:normal;font-weight:700;color:var(--cc)}
+.wr-sn{font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.wr-sn i{font-style:normal;font-size:11px;font-weight:800;color:var(--faint);margin-right:6px}
+@media (max-width:1099px){.wr-sum{grid-template-columns:repeat(3,minmax(0,1fr))}.wr-k.main{grid-column:1/-1}}
+@media (max-width:760px){.wr{padding:10px 12px 32px}.wr-cols{grid-template-columns:1fr}.wr-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.wr-tags{max-width:none}.wr-card header{flex-wrap:wrap}}
+@media print{.wr-wbar,.wr .rm-search,.wr .rm-head .btn{display:none}.wr{overflow:visible}.wr-card{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -1181,7 +1279,7 @@ const inflight = {}, dirty = {};
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
   const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|tt|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", product: id => BASE+"p/"+encodeURIComponent(id) };
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", wr: BASE+"wr", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -1193,6 +1291,7 @@ function routeKey(){
   if (/^rm\/?$/.test(rest)) return {view:"rm"};
   if (/^ct\/?$/.test(rest)) return {view:"ct"};
   if (/^tt\/?$/.test(rest)) return {view:"tt"};
+  if (/^wr\/?$/.test(rest)) return {view:"wr"};
   { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
 }
@@ -1486,6 +1585,9 @@ function renderTop(r){
     wireAcct(top);
   } else if (r.view==="tt") {
     top.innerHTML = '<div class="brand"><h1>트렌드 트레이서</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("tt")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
+    wireAcct(top);
+  } else if (r.view==="wr") {
+    top.innerHTML = '<div class="brand"><h1>주간 보고</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("wr")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
     wireAcct(top);
   } else if (r.view==="guide") {
     top.innerHTML = '<nav class="crumb"><a href="'+URLP.home+'" class="btn ghost">← 전체 제품</a><span class="sep">/</span><b>가이드</b></nav><div class="spacer"></div>'+ro+acctHtml();
@@ -2951,7 +3053,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="wr") renderWr(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
@@ -2984,7 +3086,7 @@ const RM_ERR = { setup:"원료 DB 연결을 준비하고 있습니다. 중계 �
   no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요." };
 
 function appSwitch(cur){
-  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a><a href="'+URLP.ct+'"'+(cur==="ct"?' aria-current="page"':'')+'>거래처</a><a href="'+URLP.tt+'"'+(cur==="tt"?' aria-current="page"':'')+'>트렌드</a></nav>';
+  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a><a href="'+URLP.ct+'"'+(cur==="ct"?' aria-current="page"':'')+'>거래처</a><a href="'+URLP.tt+'"'+(cur==="tt"?' aria-current="page"':'')+'>트렌드</a><a href="'+URLP.wr+'"'+(cur==="wr"?' aria-current="page"':'')+'>주간 보고</a></nav>';
 }
 function rmPrep(headers, rows){
   const H = headers.map(h=>String(h||"").trim());
@@ -3695,6 +3797,244 @@ function renderTt(){
   if (!TT.tick) {
     TT.tick = setInterval(()=>{ if (routeKey().view==="tt" && document.visibilityState==="visible") ttLoad(true); }, 10*60e3);
     document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="tt" && document.visibilityState==="visible" && Date.now()-TT.at > 5*60e3) ttLoad(true); });
+  }
+}
+
+/* ---------- 주간 보고 (BASE+"wr") ----------
+   이번 주: 원본 주간 보고 시트 '상품화' 탭(중계 웹 앱이 읽기만 함) / 지난 주: 「주간 보고 이력 (NPDP 연동용)」 스냅숏.
+   같은 중계 웹 앱 action "weekly". 사이트는 문구를 바꾸지 않고 시트 그대로 보여 준다(개수 집계만).
+   글자색: 빨강 = 이슈, 파랑 = 중점 (시트와 같음). */
+const WR = { list:null, at:0, loading:false, err:null, liveErr:"", sel:null, q:"", sec:"", flt:"", sheetUrl:"", histUrl:"", tick:null, focus:null };
+const WR_SECS = [["pd","1. 상품화","신제품 개발 & 기존품 리뉴얼","c0"],["st","2. 안정화","제품 운영 & 관리","c3"],["sg","3. 전략화","경영진 지시 & 중장기 과제 & 광고홍보","c4"]];
+const WR_ERR = { not_member:"주간 보고를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
+  bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.",
+  old_relay:"주간 보고 연결을 준비하고 있습니다. 중계 웹 앱이 새 판으로 배포되면 이 화면에 바로 주간 보고가 나타납니다." };
+const wrTx = t => !t ? "" : typeof t === "string" ? t : (t.v||"");
+const wrRuns = t => !t || typeof t === "string" ? [] : (t.r||[]);
+const wrKey = s => String(s||"").replace(/황성주\s*박사의\s*/g,"").replace(/\(가명\)/g,"").replace(/[\s()\[\]·.,_\-&/~'"’‘:]/g,"").toLowerCase();
+const wrNorm = s => (typeof ctNorm === "function" ? ctNorm(s) : String(s||"").toLowerCase().replace(/\s+/g,""));
+const wrMD = d => d ? (+d.slice(5,7))+"/"+(+d.slice(8,10)) : "";
+/* 셀 문자열의 [s,e) 구간을 글자색 그대로 HTML로 */
+function wrSpan(v, runs, s, e){
+  let h = "", p = s;
+  runs.filter(r=>r[0]<e && r[1]>s).sort((a,b)=>a[0]-b[0]).forEach(r=>{
+    const a = Math.max(r[0],s), b = Math.min(r[1],e); if (a < p) return;
+    if (a > p) h += esc(v.slice(p,a));
+    h += '<span class="wr-'+r[2]+'">'+esc(v.slice(a,b))+'</span>'; p = b; });
+  if (p < e) h += esc(v.slice(p,e));
+  return h;
+}
+/* 셀 → 항목 (항목 시작 " N) 제목", 하위 "   - ", 이어짐 "     ", 빈 줄 = 구분, "N. 소제목" = 묶음) */
+function wrItems(t){
+  const v = wrTx(t).replace(/\r/g,""), runs = wrRuns(t), out = [];
+  let pos = 0, cur = null, gp = null;
+  const lc = (s,e) => { const o = {}; runs.forEach(x=>{ if (x[0]<e && x[1]>s && v.slice(Math.max(x[0],s),Math.min(x[1],e)).trim()) o[x[2]] = 1; }); return o; };
+  const ln = (line,s,e) => { const lead = line.length - line.replace(/^\s+/,"").length, txt = line.trim();
+    const off = s + (line.length - line.replace(/^\s+/,"").length);
+    let k = "l2"; if (/^[-–·•]\s?/.test(txt) && lead <= 4) k = "l1"; else if (/^(→|=>|⇒|->)/.test(txt) || lead >= 5) k = "cn"; else if (lead <= 1) k = "l0";
+    return { k, html: wrSpan(v, runs, off, e), t: txt, hl: lc(s,e) }; };
+  const closeG = () => { if (gp && !gp.used) out.push({ grp:"", no:"", title:gp.title, th:gp.th, lines:gp.lines, hl:gp.hl }); gp = null; };
+  v.split("\n").forEach(line=>{
+    const s = pos, e = pos + line.length; pos = e + 1;
+    const cs = lc(s,e);
+    if (!line.trim()) { cur = null; return; }
+    const m = line.match(/^\s?(\d+)\)\s*(.*)$/), g = line.match(/^\s?(\d+)\.\s+(\S.*)$/);
+    if (m) { if (gp) gp.used = true; const ts = e - m[2].length;
+      cur = { grp: gp ? gp.title : "", no:m[1], title:m[2].trim(), th: wrSpan(v, runs, ts, e).trim(), lines:[], hl:cs }; out.push(cur); }
+    else if (g && (!cur || line.length - line.replace(/^\s+/,"").length <= 1)) { closeG(); cur = null; const ts = e - g[2].length;
+      gp = { title:g[2].trim(), th: wrSpan(v, runs, ts, e), lines:[], hl:cs, used:false }; }
+    else if (cur) { cur.lines.push(ln(line,s,e)); Object.assign(cur.hl, cs); }
+    else if (gp && !gp.used) { gp.lines.push(ln(line,s,e)); Object.assign(gp.hl, cs); }
+    else { cur = { grp: gp ? gp.title : "", no:"", title:"", th:"", lines:[ln(line,s,e)], hl:cs }; out.push(cur); }
+  });
+  closeG();
+  return out;
+}
+const wrDepts = it => { const o = new Set(); [it.title].concat(it.lines.map(l=>l.t)).forEach(s=>{ (String(s).match(/\(▷\s*[^)]+\)/g)||[]).forEach(x=>o.add(x.replace(/^\(▷\s*|\)$/g,"").trim())); }); return [...o]; };
+/* 구역: 전주·금주 항목을 제목으로 짝지어 카드로 */
+function wrCards(sec){
+  const P = [].concat(...sec.prev.map(wrItems)), C = [].concat(...sec.cur.map(wrItems));
+  const keyOf = (it,i,side) => it.title ? wrKey(it.title) : "__"+side+i;
+  const pm = new Map(); P.forEach((it,i)=>{ let k = keyOf(it,i,"p"); while (pm.has(k)) k += "+"; pm.set(k,it); it._k = k; });
+  const used = new Set(), cards = [];
+  C.forEach((it,i)=>{ let k = keyOf(it,i,"c"); let kk = k; while (cards.some(c=>c.k===kk)) kk += "+";
+    const p = pm.get(kk) || null; if (p) used.add(kk); cards.push({ k:kk, cur:it, prev:p }); });
+  P.forEach(it=>{ if (!used.has(it._k)) cards.push({ k:it._k, cur:null, prev:it }); });
+  cards.forEach(c=>{ const a = c.cur||c.prev; c.title = a.title || (c.prev&&c.prev.title) || ""; c.th = (c.cur&&c.cur.th) || (c.prev&&c.prev.th) || "";
+    c.grp = (c.cur&&c.cur.grp) || (c.prev&&c.prev.grp) || ""; c.no = (c.cur&&c.cur.no) || (c.prev&&c.prev.no) || "";
+    c.hl = Object.assign({}, c.prev&&c.prev.hl, c.cur&&c.cur.hl);
+    c.depts = [...new Set([].concat(c.cur?wrDepts(c.cur):[], c.prev?wrDepts(c.prev):[]))];
+    c.s = [c.title, c.grp].concat(c.prev?c.prev.lines.map(l=>l.t):[], c.cur?c.cur.lines.map(l=>l.t):[]).join(" \u0001 ").toLowerCase(); c.n = wrNorm(c.s); });
+  return cards;
+}
+function wrPrep(rep){
+  const r = Object.assign({}, rep);
+  r.cards = {}; let iss = 0, foc = 0;
+  WR_SECS.forEach(([k])=>{ r.cards[k] = r[k] ? wrCards(r[k]) : []; r.cards[k].forEach(c=>{ if (c.hl.r) iss++; if (c.hl.b) foc++; }); });
+  r.iss = iss; r.foc = foc;
+  r.blocksP = (r.blocks||[]).map(b=>({ title:b.title, cards:Object.fromEntries(WR_SECS.map(([k])=>[k, b[k]?wrCards(b[k]):[]])), share:b.share||[], coop:b.coop||[], dec:b.dec||[] }));
+  return r;
+}
+async function wrLoad(force){
+  if (typeof RM_RELAY === "undefined" || !RM_RELAY) { WR.err = "old_relay"; wrDraw(); return; }
+  if (WR.loading) return;
+  if (WR.list && !force && Date.now()-WR.at < 5*60e3) return;
+  WR.loading = true; wrStatus();
+  try {
+    const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
+    const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ idToken:tok, action:"weekly" }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "server_error");
+    if (j.kind !== "weekly") throw new Error("old_relay");
+    const by = new Map();
+    (j.hist||[]).forEach(h=>{ if (h && h.date) by.set(h.date, h); });
+    if (j.live && j.live.date) by.set(j.live.date, Object.assign({}, j.live, { live:true }));
+    WR.list = [...by.values()].sort((a,b)=>b.date.localeCompare(a.date)).map(wrPrep);
+    WR.liveErr = j.liveErr || ""; WR.sheetUrl = j.sheetUrl || ""; WR.histUrl = j.histUrl || "";
+    if (!WR.sel || !WR.list.some(r=>r.date===WR.sel)) WR.sel = WR.list.length ? WR.list[0].date : null;
+    WR.at = Date.now(); WR.err = null;
+  } catch(e) { WR.err = String(e && e.message || e); }
+  WR.loading = false;
+  if (routeKey().view==="wr") wrDraw();
+}
+function wrStatus(){
+  const m = document.getElementById("wr-meta"); if (!m) return;
+  m.textContent = WR.loading ? "주간 보고를 불러오는 중…" : WR.list ? ("시트 기준 "+new Date(WR.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 불러옴 · 보고서 "+WR.list.length+"건 · 5분마다 자동 갱신") : "";
+}
+const wrCur = () => WR.list && WR.list.find(r=>r.date===WR.sel);
+function wrWeeks(){
+  let lastM = "", h = "";
+  WR.list.forEach(r=>{
+    const m = r.date.slice(0,7);
+    if (m !== lastM) { h += '<span class="wr-mon">'+(m.slice(0,4)!=="2026"?m.slice(2,4)+"년 ":"")+(+m.slice(5,7))+'월</span>'; lastM = m; }
+    h += '<button type="button" class="wr-wk'+(r.date===WR.sel?" on":"")+(r.live?" live":"")+'" data-wk="'+r.date+'" aria-pressed="'+(r.date===WR.sel)+'" title="'+esc((r.wk||r.date)+" · "+(r.kind||""))+'">'+
+      '<b class="num">'+wrMD(r.date)+'</b><small>'+esc(r.dow||"")+(r.live?" · 이번 주":"")+'</small>'+(r.iss?'<i class="wr-dot" title="이슈 '+r.iss+'건">'+r.iss+'</i>':'')+'</button>';
+  });
+  return h;
+}
+function wrLines(it){
+  if (!it) return '<p class="wr-none">—</p>';
+  return it.lines.length ? it.lines.map(l=>'<div class="wr-ln '+l.k+'">'+l.html+'</div>').join("") : '<p class="wr-none">(제목만 기재)</p>';
+}
+function wrCard(c, sk, i, cc){
+  const tags = [];
+  if (c.cur && !c.prev) tags.push('<span class="wr-tag new">신규</span>');
+  if (c.prev && !c.cur) tags.push('<span class="wr-tag fin">이번 주 계획 없음</span>');
+  if (c.hl.r) tags.push('<span class="wr-tag iss">이슈</span>');
+  if (c.hl.b) tags.push('<span class="wr-tag foc">중점</span>');
+  return '<article class="wr-card '+cc+(c.hl.r?" is-iss":"")+(WR.focus===sk+":"+c.k?" flash":"")+'" id="wr-'+sk+'-'+i+'" data-ck="'+esc(sk+":"+c.k)+'">'+
+    '<header>'+(c.no?'<span class="wr-no num">'+esc(c.no)+'</span>':'')+'<div class="wr-tt">'+(c.grp?'<span class="wr-grp">'+esc(c.grp)+'</span>':'')+
+    '<h4>'+(c.th||esc(c.title)||'<span class="wr-faint">(제목 없음)</span>')+'</h4></div><div class="wr-tags">'+tags.join("")+'</div></header>'+
+    '<div class="wr-cols"><div class="wr-col prev"><h5>전주 실적</h5>'+wrLines(c.prev)+'</div><div class="wr-col cur"><h5>금주 계획</h5>'+wrLines(c.cur)+'</div></div>'+
+    (c.depts.length?'<footer>'+c.depts.map(d=>'<span class="wr-dept">▷ '+esc(d)+'</span>').join("")+'</footer>':'')+'</article>';
+}
+function wrPass(c){
+  if (WR.flt==="iss" && !c.hl.r) return false;
+  if (WR.flt==="foc" && !c.hl.b) return false;
+  return true;
+}
+function wrTable(rows, cls, title, ico){
+  if (!rows || !rows.length) return "";
+  return '<section class="wr-box '+cls+'"><h3><span aria-hidden="true">'+ico+'</span> '+title+'</h3><div class="wr-boxg">'+rows.map(x=>{
+    const d = wrTx(x.dept).trim(), v = wrTx(x.text);
+    return '<div class="wr-bi">'+(d?'<span class="wr-bd">'+esc(d)+'</span>':'')+'<div class="wr-bt">'+wrSpan(v, wrRuns(x.text), 0, v.length).replace(/\n/g,"<br>")+'</div></div>'; }).join("")+'</div></section>';
+}
+function wrSections(cards, prefix){
+  return WR_SECS.filter(([k])=>!WR.sec || WR.sec===k).map(([k,n,sub,cc])=>{
+    const L = (cards[k]||[]).map((c,i)=>[c,i]).filter(([c])=>wrPass(c));
+    return '<section class="wr-sec '+cc+'"><div class="wr-sh"><h3>'+esc(n)+'</h3><span>'+esc(sub)+'</span><b class="num">'+L.length+'건</b></div>'+
+      (L.length ? '<div class="wr-grid">'+L.map(([c,i])=>wrCard(c, prefix+k, i, cc)).join("")+'</div>' : '<p class="wr-empty">'+(WR.flt?"조건에 맞는 항목이 없습니다.":"기재된 항목이 없습니다.")+'</p>')+'</section>';
+  }).join("");
+}
+function wrReport(){
+  const r = wrCur(); if (!r) return '<p class="wr-empty">보고서가 없습니다.</p>';
+  const coopD = [...new Set(r.coop.map(x=>wrTx(x.dept).trim()).filter(Boolean))];
+  const cnt = k => (r.cards[k]||[]).length;
+  let h = '<div class="wr-sum">'+
+    '<div class="wr-k main"><span>'+(r.live?"이번 주 · 원본 시트":"보고일")+'</span><b class="num">'+esc(r.date.replace(/-/g,". "))+'. '+esc(r.dow||"")+'</b><small>'+esc(r.wk||"")+(r.prev?" · 전주 "+esc(r.prev):"")+(r.cur?" · 금주 "+esc(r.cur):"")+'</small></div>'+
+    WR_SECS.map(([k,n,,cc])=>'<button type="button" class="wr-k '+cc+(WR.sec===k?" on":"")+'" data-sec="'+k+'"><span>'+esc(n.slice(3))+'</span><b class="num">'+cnt(k)+'</b><small>항목</small></button>').join("")+
+    '<button type="button" class="wr-k iss'+(WR.flt==="iss"?" on":"")+'" data-flt="iss"'+(r.iss?"":" disabled")+'><span>이슈</span><b class="num">'+r.iss+'</b><small>빨간 글씨</small></button>'+
+    '<button type="button" class="wr-k foc'+(WR.flt==="foc"?" on":"")+'" data-flt="foc"'+(r.foc?"":" disabled")+'><span>중점</span><b class="num">'+r.foc+'</b><small>파란 글씨</small></button></div>';
+  if (coopD.length) h += '<div class="wr-coop"><span>협조 요청</span>'+coopD.map(d=>'<b>'+esc(d)+'</b>').join("")+'</div>';
+  const kind = r.live ? "이번 주 원본 시트를 그대로 보여 줍니다 (읽기 전용). 고칠 때는 원본 시트에서 고쳐 주세요." :
+    (r.kind==="자동 스냅숏" ? "자동 스냅숏"+(r.saved?" · "+esc(r.saved)+" 저장":"")+" (읽기 전용)" : "지난 보고서 · "+esc(r.kind||"")+" · 원본 "+esc(r.src||"")+" (읽기 전용)");
+  h += '<p class="wr-kind">'+kind+'</p>';
+  if (r.note) h += '<p class="wr-note">※ '+esc(r.note)+'</p>';
+  if (WR.sec || WR.flt) h += '<p class="wr-fl">'+(WR.sec?esc(WR_SECS.find(s=>s[0]===WR.sec)[1])+" 구역만":"")+(WR.sec&&WR.flt?" · ":"")+(WR.flt==="iss"?"이슈 항목만":WR.flt==="foc"?"중점 항목만":"")+' 보는 중 <button type="button" class="btn ghost" id="wr-all">전체 보기</button></p>';
+  h += wrSections(r.cards, "");
+  if (!WR.flt) {
+    h += '<div class="wr-boxes">'+wrTable(r.share,"share","부서간 공유사항","📢")+wrTable(r.coop,"coop","부서간 협조사항","🤝")+wrTable(r.dec,"dec","경영진 결정사항","✅")+'</div>';
+    r.blocksP.forEach((b,bi)=>{ h += '<h2 class="wr-blk">'+esc(b.title)+'</h2>'+wrSections(b.cards, "b"+bi)+'<div class="wr-boxes">'+wrTable(b.share,"share","부서간 공유사항","📢")+wrTable(b.coop,"coop","부서간 협조사항","🤝")+wrTable(b.dec,"dec","경영진 결정사항","✅")+'</div>'; });
+    if (r.table && r.table.length) h += '<h2 class="wr-blk">신제품 현황표 (당시 양식)</h2><div class="wr-grid">'+r.table.map(t=>'<article class="wr-card c6"><header><div class="wr-tt"><h4>'+esc(t.label)+'</h4></div></header><div class="wr-cols"><div class="wr-col prev"><h5>전주</h5><div class="wr-ln l0">'+wrSpan(wrTx(t.prev),wrRuns(t.prev),0,wrTx(t.prev).length).replace(/\n/g,"<br>")+'</div></div><div class="wr-col cur"><h5>금주</h5><div class="wr-ln l0">'+wrSpan(wrTx(t.cur),wrRuns(t.cur),0,wrTx(t.cur).length).replace(/\n/g,"<br>")+'</div></div></div></article>').join("")+'</div>';
+  }
+  return h;
+}
+/* 전체 보고서 검색 → 같은 과제를 주차별로 이어 보기 */
+function wrSearch(){
+  const toks = WR.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const groups = new Map(); let n = 0;
+  WR.list.forEach(r=>{ WR_SECS.forEach(([k,sn,,cc])=>{ (r.cards[k]||[]).forEach((c,i)=>{
+    if (!toks.every(t=>c.s.includes(t) || c.n.includes(wrNorm(t)))) return;
+    if (WR.flt==="iss" && !c.hl.r) return; if (WR.flt==="foc" && !c.hl.b) return; if (WR.sec && WR.sec!==k) return;
+    n++; const g = c.title ? wrKey(c.title) : "__"+r.date+k+i;
+    if (!groups.has(g)) groups.set(g, { title:c.title||"(제목 없음)", th:c.th, list:[] });
+    groups.get(g).list.push({ r, k, sn, cc, c, i }); }); }); });
+  if (!n) return '<p class="wr-empty">「'+esc(WR.q)+'」이(가) 들어간 항목이 없습니다. 띄어쓰기나 다른 이름으로 찾아보세요.</p>';
+  const hl = s => ttHl(s, toks);
+  const snip = c => { const L = [].concat(c.prev?c.prev.lines.map(l=>["전주",l.t]):[], c.cur?c.cur.lines.map(l=>["금주",l.t]):[]);
+    const m = L.filter(([,t])=>toks.some(x=>t.toLowerCase().includes(x))).slice(0,3); const use = m.length ? m : L.slice(0,2);
+    return use.map(([s,t])=>'<div class="wr-sn"><i>'+s+'</i>'+hl(t)+'</div>').join(""); };
+  return '<p class="wr-sc">「'+esc(WR.q)+'」 · 항목 '+n+'건 · 과제 '+groups.size+'개 (최신 주차 순)</p>'+[...groups.values()].map(g=>
+    '<section class="wr-sg"><h3>'+hl(g.title)+' <span class="num">'+g.list.length+'주</span></h3><ol class="wr-tl">'+g.list.map(x=>
+      '<li><button type="button" class="wr-hit '+x.cc+'" data-go="'+x.r.date+'" data-ck="'+esc(x.k+":"+x.c.k)+'"><span class="wr-hd"><b class="num">'+wrMD(x.r.date)+'</b> '+esc(x.r.dow||"")+(x.r.live?' · 이번 주':'')+'<em>'+esc(x.sn.slice(3))+'</em>'+(x.c.hl.r?'<span class="wr-tag iss">이슈</span>':'')+(x.c.hl.b?'<span class="wr-tag foc">중점</span>':'')+'</span>'+snip(x.c)+'</button></li>').join("")+'</ol></section>').join("");
+}
+function wrDrawBody(){
+  const b = document.getElementById("wr-body"); if (!b) return;
+  if (!WR.list) { b.innerHTML = WR.err ? '<div class="rm-msg">'+esc(WR_ERR[WR.err]||("주간 보고를 불러오지 못했습니다. ("+WR.err+")"))+'</div>' : '<div class="rm-msg">주간 보고를 불러오는 중…</div>'; return; }
+  document.getElementById("wr-weeks").innerHTML = wrWeeks();
+  const idx = WR.list.findIndex(r=>r.date===WR.sel);
+  document.getElementById("wr-prev").disabled = idx < 0 || idx >= WR.list.length-1;
+  document.getElementById("wr-next").disabled = idx <= 0;
+  const ol = document.getElementById("wr-open"); const r = wrCur();
+  ol.hidden = !(r && r.live && WR.sheetUrl); if (WR.sheetUrl) ol.href = WR.sheetUrl;
+  const hl = document.getElementById("wr-hist"); hl.hidden = !WR.histUrl; if (WR.histUrl) hl.href = WR.histUrl;
+  b.innerHTML = (WR.liveErr ? '<p class="wr-note">이번 주 원본 시트를 읽지 못했습니다: '+esc(WR.liveErr)+'</p>' : "") + (WR.q.trim() ? wrSearch() : wrReport());
+  const on = document.querySelector(".wr-wk.on"); if (on) on.scrollIntoView({ block:"nearest", inline:"nearest" });
+}
+function wrPick(date, ck){
+  WR.sel = date; WR.q = ""; const q = document.getElementById("wr-q"); if (q) q.value = "";
+  WR.focus = ck || null; wrDrawBody();
+  if (ck) { const el = document.querySelector('.wr-card[data-ck="'+CSS.escape(ck)+'"]'); if (el) el.scrollIntoView({ block:"center" }); setTimeout(()=>{ WR.focus = null; el && el.classList.remove("flash"); }, 2400); }
+  else document.getElementById("wr-root")?.scrollTo({ top:0 });
+}
+function wrDraw(){
+  const main = document.getElementById("main"); if (!main) return;
+  if (!document.getElementById("wr-root")) {
+    main.innerHTML = '<div class="wr" id="wr-root"><div class="wr-in"><div class="rm-head"><h2>주간 보고</h2><span class="rm-meta" id="wr-meta"></span><span class="spacer"></span>'+
+      '<button class="btn" id="wr-reload" type="button">↻ 새로 고침</button><a class="btn" id="wr-open" target="_blank" rel="noopener" hidden>원본 시트 열기</a><a class="btn ghost" id="wr-hist" target="_blank" rel="noopener" hidden>이력 시트</a></div>'+
+      '<div class="wr-wbar"><button type="button" class="btn ghost" id="wr-prev" aria-label="이전 주">‹</button><div class="wr-weeks" id="wr-weeks" role="group" aria-label="보고 주차"></div><button type="button" class="btn ghost" id="wr-next" aria-label="다음 주">›</button></div>'+
+      '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="wr-q" type="search" autocomplete="off" placeholder="전체 주간 보고에서 검색 — 제품·거래처·키워드 (예: 프로틴바, 코스트코, 시생산, 표시사항)" aria-label="주간 보고 검색"></label>'+
+      '<div id="wr-body" class="wr-body"></div></div></div>';
+    const root = main.querySelector("#wr-root"), q = root.querySelector("#wr-q");
+    q.value = WR.q; let t;
+    q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ WR.q = q.value; wrDrawBody(); }, 160); });
+    q.addEventListener("keydown", e=>{ if (e.key==="Escape") { q.value=""; WR.q=""; wrDrawBody(); } });
+    root.querySelector("#wr-reload").addEventListener("click", ()=>wrLoad(true));
+    root.addEventListener("click", e=>{
+      const w = e.target.closest("[data-wk]"); if (w) { wrPick(w.dataset.wk); return; }
+      const go = e.target.closest("[data-go]"); if (go) { wrPick(go.dataset.go, go.dataset.ck); return; }
+      if (e.target.closest("#wr-prev") || e.target.closest("#wr-next")) { const i = WR.list.findIndex(r=>r.date===WR.sel) + (e.target.closest("#wr-prev")?1:-1); if (WR.list[i]) wrPick(WR.list[i].date); return; }
+      const s = e.target.closest("[data-sec]"); if (s) { WR.sec = WR.sec===s.dataset.sec ? "" : s.dataset.sec; wrDrawBody(); return; }
+      const f = e.target.closest("[data-flt]"); if (f) { WR.flt = WR.flt===f.dataset.flt ? "" : f.dataset.flt; wrDrawBody(); return; }
+      if (e.target.closest("#wr-all")) { WR.sec = ""; WR.flt = ""; wrDrawBody(); return; } });
+  }
+  wrStatus(); wrDrawBody();
+}
+function renderWr(){
+  wrDraw(); wrLoad(false);
+  if (!WR.tick) {
+    WR.tick = setInterval(()=>{ if (routeKey().view==="wr" && document.visibilityState==="visible") wrLoad(true); }, 5*60e3);
+    document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="wr" && document.visibilityState==="visible" && Date.now()-WR.at > 3*60e3) wrLoad(true); });
   }
 }
 
