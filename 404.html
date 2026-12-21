@@ -854,7 +854,38 @@ button.tt-tag{cursor:pointer}
 .tt-reg{border:1px solid color-mix(in srgb,#c8452c 40%,transparent);background:color-mix(in srgb,#c8452c 7%,var(--surface));border-radius:10px;padding:10px 14px 4px;font-size:13.5px;line-height:1.6}
 .tt-link{border-left:3px solid var(--accent-soft);padding:2px 0 0 12px;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .tt-biz{font-size:12px;padding:2px 9px;border-radius:6px;background:var(--sunk);color:var(--muted);font-weight:600}
-@media (max-width:1099px){.tt-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.tt-body{display:block}}
+/* 주간 브리프 */
+.tt-brief{display:grid;grid-template-columns:minmax(220px,auto) 1fr auto;gap:6px 16px;align-items:center;background:linear-gradient(90deg,var(--accent-soft),var(--surface) 70%);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.tt-brief.mon{border-left-color:var(--c4);background:linear-gradient(90deg,color-mix(in srgb,var(--c4) 14%,var(--surface)),var(--surface) 70%)}
+.tt-brief.on{box-shadow:0 0 0 2px var(--accent-soft)}
+.tt-bl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tt-bl b{font-size:14.5px;line-height:1.3;word-break:keep-all}
+.tt-bk{align-self:flex-start;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.03em}
+.tt-brief.mon .tt-bk{color:var(--c4)}
+.tt-bl .tt-today{align-self:flex-start}
+.tt-bp{font-size:11.5px;color:var(--faint)}
+.tt-bc{font-size:13.5px;line-height:1.55;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tt-ba{display:flex;gap:6px;align-items:center}
+.tt-ba select{height:32px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--fg);padding:0 8px;font-size:13px;font-family:var(--f-ui)}
+.tt-bconc{background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:12px 0 4px;font-size:14px;line-height:1.6}
+.tt-bconc p{margin:4px 0 0;word-break:keep-all;font-weight:600}
+.md{font-size:14px;line-height:1.65}
+.md .md-h{margin:18px 0 8px;line-height:1.35}
+.md h4.md-h{font-size:16.5px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.md h5.md-h{font-size:14.5px}
+.md h6.md-h{font-size:13.5px}
+.md p{margin:0 0 9px;word-break:keep-all}
+.md p.md-note{font-size:12.5px;color:var(--muted)}
+.md-l{margin:0 0 10px;padding-left:22px}
+.md-l li{margin-bottom:7px;word-break:keep-all}
+.md-tw{overflow-x:auto;margin:0 0 12px}
+.md-t{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.5}
+.md-t th{background:var(--sunk);text-align:left;font-weight:700;padding:6px 8px;border:1px solid var(--line);white-space:nowrap}
+.md-t td{padding:6px 8px;border:1px solid var(--line);vertical-align:top;word-break:keep-all;min-width:90px}
+.md-t td:first-child{min-width:180px}
+.tt-ref{color:var(--accent);text-decoration:none;font-weight:600;border-bottom:1px dotted var(--accent)}
+.tt-ref:hover{background:var(--accent-soft)}
+@media (max-width:1099px){.tt-brief{grid-template-columns:1fr}.tt-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.tt-body{display:block}}
 @media (max-width:760px){.tt-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-th{width:72px;height:72px}}
 </style>
 </head>
@@ -3417,7 +3448,7 @@ function renderCt(){
    구글 시트 「트렌드 아카이브 (NPDP 연동용)」 '아카이브' 탭을 같은 중계 웹 앱으로 읽는다(action "trends"). 시트는 읽기만 한다.
    게시 원칙: S·A 우선, B는 '참고 신호'로 구분 / 시사점은 '가설' 표시 / 규제 메모 함께 노출 / 원문은 링크로만. */
 const TT_SHEET = "https://docs.google.com/spreadsheets/d/1tcExV_7lwHqMgsXywr5otDsobOAtl633dbHMc1baxpw/edit";
-const TT = { list:null, at:0, loading:false, err:null, q:"", grade:"", rel:"", tag:"", biz:"", period:"", sort:"reg", quick:"", shown:60, sel:null, tick:null, view:null };
+const TT = { briefs:[], bsel:0, mode:"item", list:null, at:0, loading:false, err:null, q:"", grade:"", rel:"", tag:"", biz:"", period:"", sort:"reg", quick:"", shown:60, sel:null, tick:null, view:null };
 const TT_GRADE = { S:["정부·공공","tt-s"], A:["협회·연구기관","tt-a"], B:["업계·유통 · 참고 신호","tt-b"] };
 const TT_TAGC = { "항노화·웰에이징":"c4","수면·스트레스":"c1","혈당·저당":"c3","체중·GLP-1":"c2","단백질·근력":"c6","인지 건강":"c3","호르몬·펨테크":"c2","장 건강":"c0",
   "가성비":"c6","디지털 헬스":"c1","수출 규제":"c2","포장·친환경":"c0","원료·소재":"c6","정밀영양·맞춤형":"c4","후성유전·시간영양":"c2","면역·회복 영양":"c5","AI 헬스 예측":"c1" };
@@ -3454,6 +3485,8 @@ async function ttLoad(force){
     if (!j.ok) throw new Error(j.error || "server_error");
     if (j.kind !== "trends") throw new Error("old_relay");
     TT.list = ttPrep(j.headers||[], j.rows||[]); TT.at = Date.now(); TT.err = null;
+    TT.briefs = (j.briefs||[]).map(r=>({ row:r[0], date:String(r[1]||"").trim(), kind:String(r[2]||"").trim(), title:String(r[3]||"").trim(), period:String(r[4]||"").trim(), concl:String(r[5]||"").trim(), body:String(r[6]||"") }))
+      .sort((a,b)=>b.date.localeCompare(a.date) || (/월간/.test(a.kind)?1:0)-(/월간/.test(b.kind)?1:0));
   } catch(e) { TT.err = String(e && e.message || e); }
   TT.loading = false;
   if (routeKey().view==="tt") ttDraw();
@@ -3521,6 +3554,66 @@ function ttDetail(o){
     (o.link ? '<section class="ct-sec"><h4>연결 메모</h4><div class="tt-link">'+ttParas(o.link).map(x=>'<p>'+esc(x)+'</p>').join("")+'</div></section>' : "")+
     '<section class="ct-sec"><h4>분류</h4><div class="tt-tags">'+o.tags.map(t=>ttTag(t)).join("")+'</div><div class="tt-tags" style="margin-top:6px">'+o.biz.map(b=>'<span class="tt-biz">'+esc(b)+'</span>').join("")+'</div></section>';
 }
+/* ---- 주간 브리프: 마크다운 렌더링 (##·###·표·목록·굵게, 「자료명」은 아카이브 자료로 연결) ---- */
+function ttInline(t){
+  let h = esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  return h.replace(/「([^」]{2,160})」/g, (m, ti)=>{
+    const n = ttNorm(ti.replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"'));
+    const o = (TT.list||[]).find(x=>ttNorm(x.title)===n) || (TT.list||[]).find(x=>n.length>8 && (ttNorm(x.title).includes(n) || n.includes(ttNorm(x.title))));
+    return o ? '<a href="#" class="tt-ref" data-row="'+o.row+'" title="아카이브 자료 열기">「'+ti+'」</a>' : "「"+ti+"」"; });
+}
+function ttMd(md){
+  const L = String(md||"").replace(/\r/g,"").split("\n"); let out = "", i = 0, list = null;
+  const close = () => { if (list) { out += "</"+list+">"; list = null; } };
+  while (i < L.length) {
+    const l = L[i], t = l.trim();
+    if (!t) { close(); i++; continue; }
+    let m;
+    if ((m = t.match(/^(#{1,4})\s+(.*)$/))) { close(); const lv = Math.min(4, m[1].length+2); out += "<h"+lv+' class="md-h">'+ttInline(m[2])+"</h"+lv+">"; i++; continue; }
+    if (t.startsWith("|")) { close(); const rows = []; while (i < L.length && L[i].trim().startsWith("|")) { rows.push(L[i].trim()); i++; }
+      const cells = r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      const body = rows.filter(r=>!/^\|[\s:|-]+\|$/.test(r));
+      out += '<div class="md-tw"><table class="md-t"><thead><tr>'+cells(body[0]).map(c=>"<th>"+ttInline(c)+"</th>").join("")+"</tr></thead><tbody>"+
+        body.slice(1).map(r=>"<tr>"+cells(r).map(c=>"<td>"+ttInline(c)+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>"; continue; }
+    if ((m = t.match(/^(?:[-*•])\s+(.*)$/))) { if (list!=="ul") { close(); out += '<ul class="md-l">'; list = "ul"; } out += "<li>"+ttInline(m[1]); i++;
+      while (i < L.length && L[i].trim() && !/^([-*•]|\d+\.|#|\|)\s?/.test(L[i].trim())) { out += "<br>"+ttInline(L[i].trim()); i++; } out += "</li>"; continue; }
+    if ((m = t.match(/^(\d+)\.\s+(.*)$/))) { if (list!=="ol") { close(); out += '<ol class="md-l">'; list = "ol"; } out += '<li value="'+m[1]+'">'+ttInline(m[2]); i++;
+      while (i < L.length && L[i].trim() && !/^([-*•]|\d+\.|#|\|)\s?/.test(L[i].trim())) { out += "<br>"+ttInline(L[i].trim()); i++; } out += "</li>"; continue; }
+    close(); let para = ttInline(t); i++;
+    while (i < L.length && L[i].trim() && !/^([-*•]\s|\d+\.\s|#|\|)/.test(L[i].trim())) { para += "<br>"+ttInline(L[i].trim()); i++; }
+    out += '<p class="'+(/^※/.test(t)?"md-note":"")+'">'+para+"</p>";
+  }
+  close(); return out;
+}
+function ttBriefBar(){
+  if (!TT.briefs.length) return "";
+  const b = TT.briefs[TT.bsel] || TT.briefs[0], latest = TT.bsel===0;
+  const mon = /월간/.test(b.kind);
+  return '<div class="tt-brief'+(mon?" mon":"")+(TT.mode==="brief"?" on":"")+'"><div class="tt-bl"><span class="tt-bk">'+(mon?"월간 레이더":"주간 브리프")+'</span>'+(latest?'<span class="tt-today">최신</span>':"")+
+    '<b>'+esc(b.title)+'</b><span class="tt-bp">'+esc(b.period)+'</span></div>'+
+    '<div class="tt-bc">'+esc(b.concl)+'</div><div class="tt-ba"><button class="btn primary" type="button" id="tt-bopen">본문 보기</button>'+
+    '<select id="tt-bsel" aria-label="지난 브리프">'+TT.briefs.map((x,i)=>'<option value="'+i+'"'+(i===TT.bsel?" selected":"")+'>'+esc(x.date.replace(/-/g,"."))+' · '+esc(/월간/.test(x.kind)?"월간 레이더":"주간")+'</option>').join("")+'</select></div></div>';
+}
+function ttBriefDetail(b){
+  return '<div class="tt-dh"><div class="tt-dm"><span class="tt-bk">'+(/월간/.test(b.kind)?"월간 레이더":"주간 브리프")+'</span><span class="tt-gl">기준일 '+esc(b.date.replace(/-/g,"."))+'</span></div>'+
+    '<h3>'+esc(b.title)+'</h3><div class="ct-dsub">대상 기간 '+esc(b.period)+'</div></div>'+
+    '<div class="tt-bconc"><span class="tt-hyp" style="background:var(--accent)">결론</span><p>'+esc(b.concl)+'</p></div>'+
+    '<div class="md">'+ttMd(b.body)+'</div>'+
+    '<div class="tt-note">시사점은 모두 <b>가설</b>입니다. 「자료명」을 누르면 해당 아카이브 자료가 열립니다.</div>';
+}
+function ttShowBrief(){
+  const b = TT.briefs[TT.bsel]; if (!b) return; TT.mode = "brief";
+  document.querySelector(".tt-brief")?.classList.add("on");
+  document.querySelectorAll(".tt-card.on").forEach(c=>{ c.classList.remove("on"); c.setAttribute("aria-pressed","false"); });
+  if (window.matchMedia("(max-width:1099px)").matches) { drawer('<div class="ct-drawer">'+ttBriefDetail(b)+'</div><div class="dactions"><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>', d=>ttWireRefs(d, true)); return; }
+  const d = document.getElementById("tt-detail"); d.innerHTML = ttBriefDetail(b); d.scrollTop = 0;
+}
+function ttWireRefs(el, inDrawer){
+  el.addEventListener("click", e=>{ const a = e.target.closest(".tt-ref"); if (!a) return; e.preventDefault();
+    const o = (TT.list||[]).find(x=>x.row===+a.dataset.row); if (!o) return;
+    if (inDrawer) { drawer('<div class="ct-drawer">'+ttDetail(o)+'</div><div class="dactions"><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>'); return; }
+    ttPick(o); });
+}
 function ttDrawList(){
   const box = document.getElementById("tt-list"); if (!box) return;
   if (!TT.list) { box.innerHTML = '<div class="rm-note">'+(TT.err ? esc(TT_ERR[TT.err] || ("트렌드를 불러오지 못했습니다 ("+TT.err+"). 잠시 후 [새로 고침]을 눌러 주세요.")) : "트렌드를 불러오는 중입니다…")+'</div>';
@@ -3535,6 +3628,7 @@ function ttDrawList(){
   box.innerHTML = L.length ? html+(L.length > TT.shown ? '<button class="btn rm-more" id="tt-more" type="button">'+Math.min(60, L.length-TT.shown)+'건 더 보기 (남은 '+(L.length-TT.shown)+'건)</button>' : "")
     : '<div class="empty"><h3>조건에 맞는 자료가 없습니다</h3><p>검색어를 줄이거나 필터를 풀어 보세요.</p></div>';
   if (!TT.sel && L.length && !window.matchMedia("(max-width:1099px)").matches) TT.sel = L[0].row;
+  if (TT.mode==="brief" && TT.briefs[TT.bsel]) { document.getElementById("tt-detail").innerHTML = ttBriefDetail(TT.briefs[TT.bsel]); return; }
   document.getElementById("tt-detail").innerHTML = ttDetail(TT.list.find(o=>o.row===TT.sel));
 }
 function ttKpi(){
@@ -3552,7 +3646,7 @@ function ttDraw(){
   if (!document.getElementById("tt-root")) {
     main.innerHTML = '<div class="ct tt" id="tt-root"><div class="ct-top"><div class="rm-head"><h2>트렌드 트레이서</h2><span class="rm-meta" id="tt-meta"></span><span class="spacer"></span>'+
       '<button class="btn" id="tt-reload" type="button">↻ 새로 고침</button><a class="btn" href="'+TT_SHEET+'" target="_blank" rel="noopener">구글 시트 열기</a></div>'+
-      '<div class="tt-kpi" id="tt-kpi"></div>'+
+      '<div class="tt-kpi" id="tt-kpi"></div><div id="tt-bbar"></div>'+
       '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="tt-q" type="search" autocomplete="off" placeholder="제목·기관·요약·수치·시사점으로 검색 (예: GLP-1, 단백질, 식약처, 중국)" aria-label="트렌드 검색"></label>'+
       '<div class="rm-filters" id="tt-filters"></div><div class="tt-tagbar" id="tt-tagbar"></div></div>'+
       '<div class="ct-body tt-body"><div class="ct-list" id="tt-list"></div><aside class="ct-detail" id="tt-detail" aria-live="polite"></aside></div></div>';
@@ -3561,18 +3655,22 @@ function ttDraw(){
     q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ TT.q = q.value; TT.shown = 60; TT.sel = null; ttDrawList(); }, 140); });
     q.addEventListener("keydown", e=>{ if (e.key==="Escape") { q.value=""; TT.q=""; ttDrawList(); } });
     root.querySelector("#tt-reload").addEventListener("click", ()=>ttLoad(true));
+    ttWireRefs(root.querySelector("#tt-detail"), false);
     root.addEventListener("click", e=>{
+      if (e.target.closest("#tt-bopen")) { ttShowBrief(); return; }
       const k = e.target.closest("[data-quick]"); if (k) { TT.quick = TT.quick===k.dataset.quick ? "" : k.dataset.quick; TT.shown=60; TT.sel=null; ttDraw(); return; }
       const tg = e.target.closest("[data-tag]"); if (tg) { TT.tag = TT.tag===tg.dataset.tag ? "" : tg.dataset.tag; TT.shown=60; TT.sel=null; ttDraw(); return; }
       if (e.target.closest("#tt-more")) { TT.shown += 60; ttDrawList(); return; }
       if (e.target.closest("#tt-clear")) { Object.assign(TT, { q:"", grade:"", rel:"", tag:"", biz:"", period:"", quick:"", shown:60, sel:null }); q.value=""; ttDraw(); return; }
       const c = e.target.closest(".tt-card"); if (c && TT.view) ttPick(TT.view[+c.dataset.i]); });
     root.addEventListener("change", e=>{
+      if (e.target.id==="tt-bsel") { TT.bsel = +e.target.value; document.getElementById("tt-bbar").innerHTML = ttBriefBar(); ttShowBrief(); return; }
       const m = { "tt-grade":"grade", "tt-rel":"rel", "tt-biz":"biz", "tt-period":"period", "tt-sort":"sort" }[e.target.id];
       if (m) { TT[m] = e.target.value; TT.shown=60; if (m!=="sort") TT.sel=null; ttDraw(); } });
   }
   if (TT.list) {
     document.getElementById("tt-kpi").innerHTML = ttKpi();
+    document.getElementById("tt-bbar").innerHTML = ttBriefBar();
     const cnt = {}; TT.list.forEach(o=>o.biz.forEach(b=>cnt[b]=(cnt[b]||0)+1));
     document.getElementById("tt-filters").innerHTML =
       ttSel("tt-grade","등급",TT.grade,[["S","S · 정부·공공"],["A","A · 협회·연구기관"],["B","B · 업계·유통(참고 신호)"]])+
@@ -3587,7 +3685,7 @@ function ttDraw(){
   ttStatus(); ttDrawList();
 }
 function ttPick(o){
-  if (!o) return; TT.sel = o.row;
+  if (!o) return; TT.sel = o.row; TT.mode = "item"; document.querySelector(".tt-brief")?.classList.remove("on");
   if (window.matchMedia("(max-width:1099px)").matches) { drawer('<div class="ct-drawer">'+ttDetail(o)+'</div><div class="dactions"><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>'); return; }
   document.querySelectorAll(".tt-card").forEach(b=>{ const on = TT.view[+b.dataset.i] && TT.view[+b.dataset.i].row===o.row; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   const d = document.getElementById("tt-detail"); d.innerHTML = ttDetail(o); d.scrollTop = 0;
