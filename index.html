@@ -676,6 +676,50 @@ main:has(> .guide){overflow-y:auto;display:block;scrollbar-gutter:stable}
 }
 .drawer{overflow-x:hidden}
 .drawer > *{max-width:100%}
+/* ---------- 원료 DB ---------- */
+.appsw{display:inline-flex;gap:2px;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:2px;margin-left:12px}
+.appsw a{padding:4px 12px;border-radius:7px;text-decoration:none;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+.appsw a[aria-current="page"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.rm{max-width:1440px;margin:0 auto;padding:16px 20px 48px;font-family:var(--f-ui)}
+.rm-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rm-head h2{margin:0;font-size:21px;letter-spacing:-.01em}
+.rm-meta{color:var(--muted);font-size:12.5px}
+.rm-head .spacer{flex:1}
+.rm-search{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:0 14px;height:48px;box-shadow:var(--shadow)}
+.rm-search:focus-within{border-color:var(--accent)}
+.rm-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;color:var(--fg);font-family:var(--f-ui)}
+.rm-search .ico{color:var(--faint);font-size:16px}
+.rm-scope{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+.rm-scope .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.rm-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.rm-filters select{height:32px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--fg);padding:0 8px;font-size:13px;max-width:190px;font-family:var(--f-ui)}
+.rm-filters select.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.rm-count{margin-left:auto;color:var(--muted);font-size:13px}
+.rm-count b{color:var(--fg);font-size:15px}
+.rm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+.rm-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:7px;text-align:left;font:inherit;color:inherit;width:100%}
+.rm-card:hover,.rm-card:focus-visible{border-color:var(--accent);box-shadow:var(--shadow);outline:0}
+.rm-top{display:flex;gap:10px;align-items:flex-start}
+.rm-nm{flex:1;min-width:0}
+.rm-name{font-weight:700;font-size:15.5px;line-height:1.35;word-break:keep-all}
+.rm-en{color:var(--muted);font-size:12.5px;word-break:keep-all;margin-top:1px}
+.rm-age{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--faint);white-space:nowrap}
+.rm-age.new{background:var(--accent-soft);color:var(--accent)}
+.rm-age.mid{background:var(--warn-soft);color:var(--warn)}
+.rm-tags{display:flex;gap:5px;flex-wrap:wrap}
+.rm-tag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.rm-tag.sup{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.rm-txt{font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.rm-txt b{color:var(--muted);font-weight:600;margin-right:5px}
+.rm-foot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:7px;margin-top:2px}
+.rm-foot .num{color:var(--fg);font-weight:700}
+mark.rm-hl{background:#ffe58a;color:#1d2420;border-radius:3px;padding:0 1px}
+.rm-more{display:flex;margin:18px auto 0}
+.rm-dl{display:grid;grid-template-columns:118px 1fr;gap:7px 14px;font-size:13.5px;margin:12px 0}
+.rm-dl dt{color:var(--muted)}
+.rm-dl dd{margin:0;white-space:pre-wrap;word-break:keep-all}
+.rm-note{background:var(--sunk);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
+@media (max-width:760px){.rm{padding:10px 12px 32px}.rm-list{grid-template-columns:1fr}.rm-count{margin-left:0;width:100%}.appsw{margin-left:6px}.appsw a{padding:4px 9px}}
 </style>
 </head>
 <body>
@@ -868,6 +912,7 @@ onAuthStateChanged(auth, async u => {
 /* ---------- account menu + member admin (called from the board's top bar) ---------- */
 window.npdpAccount = () => ME ? { email: ME.email, name: ME.name, role: ME.role, roleName: ROLES[ME.role] } : null;
 window.npdpSignOut = () => outAndWipe();
+window.npdpIdToken = () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error("no_user"));
 window.openMembers = function openMembers(){
   if (!ME || ME.role !== "admin") return;
   const rows = () => Object.entries(MEMBERS).sort((a, b) => (a[1].role === "admin" ? 0 : a[1].role === "editor" ? 1 : 2) - (b[1].role === "admin" ? 0 : b[1].role === "editor" ? 1 : 2) || a[0].localeCompare(b[0]))
@@ -968,8 +1013,8 @@ const inflight = {}, dirty = {};
 
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
-  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", product: id => BASE+"p/"+encodeURIComponent(id) };
+  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -978,6 +1023,7 @@ function routeKey(){
   const rest = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : "";
   const m = rest.match(/^p\/([^/]+)\/?$/); if (m) return {view:"product", pid:decodeURIComponent(m[1])};
   if (/^archive\/?$/.test(rest)) return {view:"home", tab:"done"};
+  if (/^rm\/?$/.test(rest)) return {view:"rm"};
   { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
 }
@@ -1255,13 +1301,16 @@ function renderTop(r){
   const todayTxt = '<span class="today-chip num">오늘 '+ds(TODAY).replace(/-/g,".")+" ("+WD[wday(TODAY)]+")</span>";
   const ro = S.canWrite ? "" : '<span class="ro-banner">보기 전용</span>';
   if (r.view === "home") {
-    top.innerHTML = '<div class="brand"><h1>NPDP 일정 보드</h1><span class="co">㈜해밀리 상품화본부</span></div><div class="spacer"></div>'+ro+todayTxt+guideDd()+'<button class="btn" id="btn-share" type="button" title="'+SHARE_URL+'"><span aria-hidden="true">🔗</span> 링크 복사</button><button class="btn" id="btn-activity" type="button">변경 기록</button>'+
+    top.innerHTML = '<div class="brand"><h1>NPDP 일정 보드</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("home")+'<div class="spacer"></div>'+ro+todayTxt+guideDd()+'<button class="btn" id="btn-share" type="button" title="'+SHARE_URL+'"><span aria-hidden="true">🔗</span> 링크 복사</button><button class="btn" id="btn-activity" type="button">변경 기록</button>'+
       (S.isAdmin ? '<button class="btn" id="btn-members" type="button">멤버 관리</button>' : "")+
       (S.canWrite ? '<button class="btn primary" id="btn-new" type="button">＋ 신제품 추가</button>' : "")+acctHtml();
     top.querySelector("#btn-new")?.addEventListener("click", openNewProduct);
     top.querySelector("#btn-share").addEventListener("click", copyShareLink);
     top.querySelector("#btn-activity").addEventListener("click", openActivity);
     top.querySelector("#btn-members")?.addEventListener("click", ()=>window.openMembers&&window.openMembers());
+    wireAcct(top);
+  } else if (r.view==="rm") {
+    top.innerHTML = '<div class="brand"><h1>원료 DB</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("rm")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
     wireAcct(top);
   } else if (r.view==="guide") {
     top.innerHTML = '<nav class="crumb"><a href="'+URLP.home+'" class="btn ghost">← 전체 제품</a><span class="sep">/</span><b>가이드</b></nav><div class="spacer"></div>'+ro+acctHtml();
@@ -2727,7 +2776,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="rm") renderRm(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
@@ -2740,6 +2789,157 @@ document.addEventListener("click", e=>{
   e.preventDefault(); if (u.pathname!==location.pathname) nav(u.pathname);
 });
 let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.zoom==="fit") render(); },150); });
+
+/* ---------- 원료 DB (BASE+"rm") ----------
+   구글 시트 「원료 DB (협력 업체 원료 스펙 통합)」를 시트에 붙인 중계 웹 앱(Apps Script)으로 읽어 온다.
+   중계 웹 앱은 로그인 토큰과 멤버 명단(members/{메일})을 확인한 사람에게만 데이터를 준다. 시트는 읽기만 한다. */
+const RM_RELAY = "";   /* Apps Script 웹 앱 주소(…/exec). 비어 있으면 연결 준비 안내를 보여 줌 */
+const RM_SHEET_URL = "https://docs.google.com/spreadsheets/d/1X6B_gyGb-YTj0Mq-m4ww-vrtzyevxJpAKA6Nb6dR5F0/edit";
+const RM = { rows:null, at:0, updated:"", loading:false, err:null, q:"", scope:"all", f:{}, sort:"date", shown:90, tick:null, built:false };
+const RM_SCOPES = [["all","전체"],["name","원료명"],["func","기능성"],["point","소구점·특이사항"],["marker","지표성분"],["form","제형"],["origin","원산지"],["sup","공급사"]];
+const RM_FIELDS = {
+  name:["원료명(국문)","원료명(영문·상품명)"], func:["기능성 내용"], point:["특이사항","적용 후보 제품·용도","검토 의견"],
+  marker:["지표성분","함량 규격"], form:["형태","식품유형"], origin:["원산지"], sup:["공급사","제조사"] };
+RM_FIELDS.all = [...new Set([].concat(...Object.values(RM_FIELDS), ["기원·원재료 구성","카테고리","원료 구분","인증","권장·인정 섭취량"]))];
+const RM_FILTERS = [["카테고리","카테고리"],["원료 구분","원료 구분"],["형태","제형"],["원산지","원산지"],["식물성","식물성"],["_year","제안 연도"],["상태","상태"]];
+const RM_SORTS = [["date","제안 시기 최신순"],["upd","최근 갱신순"],["name","원료명 가나다순"],["sup","공급사순"],["plo","단가 낮은순"],["phi","단가 높은순"]];
+const RM_ERR = { setup:"원료 DB 연결을 준비하고 있습니다. 중계 주소가 등록되면 이 화면에 바로 원료 목록이 나타납니다.",
+  not_member:"원료 DB를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
+  bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
+  no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요." };
+
+function appSwitch(cur){
+  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a></nav>';
+}
+function rmPrep(headers, rows){
+  const H = headers.map(h=>String(h||"").trim());
+  return rows.map(r=>{
+    const o = {}; H.forEach((h,i)=>{ if (h) o[h] = String(r[i] ?? "").trim(); });
+    const pt = (o["제안 시기"]||"").split("·");
+    const d = (pt[0]||"").trim(); o._date = /^\d{4}/.test(d) ? d : ""; o._basis = (pt[1]||"").trim();
+    o._year = o._date ? o._date.slice(0,4) : "확인 필요";
+    const pr = parseFloat(String(o["단가(원/kg)"]||"").replace(/[^\d.]/g,"")); o._price = isFinite(pr) && pr>0 ? pr : null;
+    o._s = {}; Object.entries(RM_FIELDS).forEach(([k,fs])=>{ o._s[k] = fs.map(f=>o[f]||"").join(" \u0001 ").toLowerCase(); });
+    return o; });
+}
+async function rmLoad(force){
+  if (!RM_RELAY) { RM.err = "setup"; rmDraw(); return; }
+  if (RM.loading) return;
+  if (RM.rows && !force && Date.now()-RM.at < 5*60e3) return;
+  RM.loading = true; rmStatus();
+  try {
+    const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
+    const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ idToken:tok, action:"data" }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "server_error");
+    RM.rows = rmPrep(j.headers||[], j.rows||[]); RM.at = Date.now(); RM.updated = j.updated||""; RM.err = null;
+  } catch(e) { RM.err = String(e && e.message || e); }
+  RM.loading = false;
+  if (routeKey().view==="rm") rmDraw();
+}
+function rmAge(o){
+  if (!o._date) return ['','제안 시기 확인 필요'];
+  const t = Date.parse(o._date.length===4 ? o._date+"-07-01" : o._date.length===7 ? o._date+"-15" : o._date);
+  const days = (Date.now()-t)/864e5, lab = o._date.replace(/-/g,".");
+  return [days<=365 ? "new" : days<=3*365 ? "mid" : "", lab];
+}
+function rmHl(text, toks){
+  let h = esc(text); if (!toks.length || !text) return h;
+  toks.forEach(t=>{ const re = new RegExp("("+esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"); h = h.replace(re,'<mark class="rm-hl">$1</mark>'); });
+  return h;
+}
+function rmFiltered(){
+  const toks = RM.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let L = RM.rows.filter(o=>{
+    for (const [k] of RM_FILTERS) { const v = RM.f[k]; if (v && (o[k]||"") !== v) return false; }
+    const s = o._s[RM.scope] || o._s.all; return toks.every(t=>s.includes(t)); });
+  const ko = (a,b)=>String(a||"").localeCompare(String(b||""),"ko");
+  const by = {
+    date:(a,b)=> (b._date?1:0)-(a._date?1:0) || String(b._date).localeCompare(String(a._date)) || ko(a["원료명(국문)"],b["원료명(국문)"]),
+    upd:(a,b)=> String(b["최종 갱신일"]||"").localeCompare(String(a["최종 갱신일"]||"")),
+    name:(a,b)=> ko(a["원료명(국문)"]||a["원료명(영문·상품명)"], b["원료명(국문)"]||b["원료명(영문·상품명)"]),
+    sup:(a,b)=> ko(a["공급사"],b["공급사"]) || by.date(a,b),
+    plo:(a,b)=> (a._price===null)-(b._price===null) || (a._price||0)-(b._price||0),
+    phi:(a,b)=> (a._price===null)-(b._price===null) || (b._price||0)-(a._price||0) };
+  return [L.sort(by[RM.sort]||by.date), toks];
+}
+function rmCard(o, i, toks){
+  const [cls, lab] = rmAge(o);
+  const nm = o["원료명(국문)"] || o["원료명(영문·상품명)"] || "(이름 없음)";
+  const en = o["원료명(국문)"] && o["원료명(영문·상품명)"] ? o["원료명(영문·상품명)"] : "";
+  const tag = (v, c) => v ? '<span class="rm-tag'+(c?" "+c:"")+'">'+rmHl(v,toks)+'</span>' : "";
+  const line = (k, v) => v ? '<div class="rm-txt"><b>'+k+'</b>'+rmHl(v,toks)+'</div>' : "";
+  const price = o._price!==null ? '<span>단가 <span class="num">'+o._price.toLocaleString("ko-KR")+'</span> 원/kg</span>'
+    : (o["단가 메모"] ? '<span>단가 '+esc(o["단가 메모"].slice(0,28))+(o["단가 메모"].length>28?"…":"")+'</span>' : '<span>단가 —</span>');
+  return '<button type="button" class="rm-card" data-i="'+i+'"><div class="rm-top"><div class="rm-nm"><div class="rm-name">'+rmHl(nm,toks)+'</div>'+(en?'<div class="rm-en">'+rmHl(en,toks)+'</div>':"")+'</div>'+
+    '<span class="rm-age '+cls+'" title="제안 시기'+(o._basis?" (근거: "+esc(o._basis)+")":"")+'">'+esc(lab)+'</span></div>'+
+    '<div class="rm-tags">'+tag(o["공급사"],"sup")+tag(o["카테고리"])+tag(o["형태"])+tag(o["원산지"])+tag(o["원료 구분"])+'</div>'+
+    line("기능성", o["기능성 내용"])+line("지표", [o["지표성분"],o["함량 규격"]].filter(Boolean).join(" · "))+line("소구점", o["특이사항"])+
+    '<div class="rm-foot">'+price+'<span>'+esc(o["ID"]||"")+'</span></div></button>';
+}
+function rmStatus(){
+  const m = document.getElementById("rm-meta"); if (!m) return;
+  m.textContent = RM.loading ? "원료 DB를 불러오는 중…" : RM.rows ? ("시트 기준 "+new Date(RM.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 불러옴 · 5분마다 새로 고침") : "";
+}
+function rmDrawList(){
+  const box = document.getElementById("rm-body"); if (!box) return;
+  if (!RM.rows) {
+    box.innerHTML = '<div class="rm-note">'+(RM.err ? esc(RM_ERR[RM.err] || ("원료 DB를 불러오지 못했습니다 ("+RM.err+"). 잠시 후 [새로 고침]을 눌러 주세요.")) : "원료 DB를 불러오는 중입니다…")+'</div>';
+    return; }
+  const [L, toks] = rmFiltered();
+  document.getElementById("rm-count").innerHTML = '<b class="num">'+L.length.toLocaleString("ko-KR")+'</b> / '+RM.rows.length.toLocaleString("ko-KR")+'건';
+  RM.view = L;
+  box.innerHTML = L.length ? '<div class="rm-list">'+L.slice(0, RM.shown).map((o,i)=>rmCard(o,i,toks)).join("")+'</div>'+
+    (L.length > RM.shown ? '<button class="btn rm-more" id="rm-more" type="button">'+Math.min(90, L.length-RM.shown)+'건 더 보기 (남은 '+(L.length-RM.shown).toLocaleString("ko-KR")+'건)</button>' : "")
+    : '<div class="empty"><h3>조건에 맞는 원료가 없습니다</h3><p>검색어를 줄이거나 필터를 ‘전체’로 바꿔 보세요.</p></div>';
+}
+function rmFilterOpts(){
+  return RM_FILTERS.map(([k, lab])=>{
+    const cnt = {}; (RM.rows||[]).forEach(o=>{ const v=o[k]; if (v) cnt[v]=(cnt[v]||0)+1; });
+    let keys = Object.keys(cnt); keys = k==="_year" ? keys.sort((a,b)=>b.localeCompare(a)) : keys.sort((a,b)=>cnt[b]-cnt[a] || a.localeCompare(b,"ko")).slice(0,60);
+    return '<select data-f="'+esc(k)+'" aria-label="'+lab+'"'+(RM.f[k]?' class="on"':'')+'><option value="">'+lab+' 전체</option>'+keys.map(v=>'<option value="'+esc(v)+'"'+(RM.f[k]===v?" selected":"")+'>'+esc(v)+' ('+cnt[v]+')</option>').join("")+'</select>';
+  }).join("");
+}
+function rmDraw(){
+  const main = document.getElementById("main"); if (!main) return;
+  if (!document.getElementById("rm-root")) {
+    main.innerHTML = '<div class="rm" id="rm-root"><div class="rm-head"><h2>협력 업체 원료 DB</h2><span class="rm-meta" id="rm-meta"></span><span class="spacer"></span>'+
+      '<button class="btn" id="rm-reload" type="button">↻ 새로 고침</button><a class="btn" href="'+RM_SHEET_URL+'" target="_blank" rel="noopener">구글 시트 열기</a></div>'+
+      '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="rm-q" type="search" autocomplete="off" placeholder="원료명, 기능성, 소구점, 지표성분, 제형, 원산지로 검색 (띄어 쓰면 모두 포함)" aria-label="원료 검색"></label>'+
+      '<div class="rm-scope" role="group" aria-label="검색 범위">'+RM_SCOPES.map(([k,n])=>'<button class="chip" type="button" data-scope="'+k+'" aria-pressed="'+(RM.scope===k)+'">'+n+'</button>').join("")+'</div>'+
+      '<div class="rm-filters" id="rm-filters"></div><div id="rm-body"></div></div>';
+    const root = main.querySelector("#rm-root"), q = root.querySelector("#rm-q");
+    q.value = RM.q; let t;
+    q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ RM.q = q.value; RM.shown = 90; rmDrawList(); }, 160); });
+    root.querySelector("#rm-reload").addEventListener("click", ()=>rmLoad(true));
+    root.addEventListener("click", e=>{
+      const sc = e.target.closest("[data-scope]"); if (sc) { RM.scope = sc.dataset.scope; root.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed", String(b===sc))); RM.shown = 90; rmDrawList(); return; }
+      if (e.target.closest("#rm-more")) { RM.shown += 90; rmDrawList(); return; }
+      if (e.target.closest("#rm-clear")) { RM.f = {}; RM.q = ""; q.value = ""; RM.shown = 90; rmDraw(); return; }
+      const c = e.target.closest(".rm-card"); if (c && RM.view) rmOpen(RM.view[+c.dataset.i]); });
+    root.addEventListener("change", e=>{
+      const s = e.target.closest("select[data-f]"); if (s) { RM.f[s.dataset.f] = s.value; s.classList.toggle("on", !!s.value); RM.shown = 90; rmDrawList(); return; }
+      const so = e.target.closest("#rm-sort"); if (so) { RM.sort = so.value; rmDrawList(); } });
+  }
+  document.getElementById("rm-filters").innerHTML = RM.rows ? rmFilterOpts()+
+    '<select id="rm-sort" aria-label="정렬">'+RM_SORTS.map(([k,n])=>'<option value="'+k+'"'+(RM.sort===k?" selected":"")+'>'+n+'</option>').join("")+'</select>'+
+    '<button class="btn ghost" id="rm-clear" type="button">조건 지우기</button><span class="rm-count" id="rm-count"></span>' : "";
+  rmStatus(); rmDrawList();
+}
+function rmOpen(o){
+  if (!o) return;
+  const skip = new Set(["자료 링크","제안 시기"]);
+  const keys = Object.keys(o).filter(k=>!k.startsWith("_") && !skip.has(k) && o[k]);
+  const link = /^https?:\/\//.test(o["자료 링크"]||"") ? o["자료 링크"] : "";
+  const [, lab] = rmAge(o);
+  drawer('<h3>'+esc(o["원료명(국문)"]||o["원료명(영문·상품명)"]||"원료")+'</h3><div class="ctx">'+esc([o["공급사"], "제안 시기 "+lab+(o._basis?" ("+o._basis+" 기준)":"")].filter(Boolean).join(" · "))+'</div>'+
+    '<dl class="rm-dl">'+keys.map(k=>'<dt>'+esc(k)+'</dt><dd>'+esc(o[k])+'</dd>').join("")+'</dl>'+
+    '<div class="dactions">'+(link?'<a class="btn primary" href="'+esc(link)+'" target="_blank" rel="noopener">원본 자료 열기</a>':'')+'<a class="btn" href="'+RM_SHEET_URL+'" target="_blank" rel="noopener">시트에서 보기</a><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>');
+}
+function renderRm(){
+  rmDraw(); rmLoad(false);
+  if (!RM.tick) RM.tick = setInterval(()=>{ if (routeKey().view==="rm" && document.visibilityState==="visible") rmLoad(true); }, 5*60e3);
+}
 
 /* ---------- boot ---------- */
 (async function boot(){
