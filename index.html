@@ -3038,10 +3038,20 @@ const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const ctCho = s => { let o=""; for (const ch of String(s||"")) { const c=ch.charCodeAt(0)-0xAC00; o += (c>=0 && c<11172) ? CHO[Math.floor(c/588)] : ch.toLowerCase(); } return o; };
 const ctBare = s => String(s||"").replace(/㈜|\(주\)|\(유\)|주식회사|유한회사|농업회사법인|재단법인|사단법인|\(재\)|\(사\)/g,"").replace(/\s+/g," ").trim();
 const ctKey = s => ctBare(s).toLowerCase().replace(/[\s·.,\-_/()]/g,"");
-const CT_DEPT = /(본부|팀|부서|[가-힣]부$|실$|센터|연구소|연구원$|공장|지점|지사|사업부|파트|영업|구매|물류|생산|품질|개발|마케팅|홍보|기획|재무|총무|경영|R&D|QA|QC|sales|marketing|사무소|본사|담당|TF)/i;
+const CT_DEPT = /(본부|팀|부서|[가-힣]부$|실$|센터|연구소|연구원$|공장|지점|지사|사업부|부문|파트|영업|구매|물류|생산|품질|개발|마케팅|홍보|기획|재무|총무|경영|R&D|QA|QC|sales|marketing|사무소|본사|담당|TF)/i;
+/* 업체 묶음 규칙 (2026-12-21 본부장 확정)
+   - 부서·사업부·제품군 꼬리말은 떼고 같은 업체로 묶는다 (예: CJ 제일제당 설탕·실수요 → CJ제일제당)
+   - 아래 CT_KEEP 은 별도 법인·관계 불명이라 따로 둔다 (본부장 판단 대기)
+   - CT_ALIAS 는 줄임말·표기 차이를 정식 이름으로, CT_NAME 은 웹에서 확인한 정식 표기 */
+const CT_GENERIC = new Set(["한국","대한","서울","국제","전국","재단","사단"]);
+const CT_KEEP = new Set(["지노네이처퍼시픽 ctc바이오","화인코리아 화인향료","고려인삼제조 셀롱","한마음영농조합 sb팜","건강마을 하영","lg전자 하이-엠솔루텍","fnd fresh","연세대학교 연세우유"]);
+const CT_ALIAS = [[/^강원대(?!학교)/,"강원대학교"],[/^연세대학교\s*연세(?:우유|유업)\S*/,"연세대학교 연세우유"],[/^fnd(?=\s|$)/i,"FND"]];
+const CT_NAME = { "cj제일제당":"CJ제일제당", "콜마b&h":"콜마비앤에이치(콜마B&H)", "대상":"대상㈜" };
 function ctSplit(co){ /* 업체명 → [기본 업체명, 부서] : 앞에서부터 부서 낱말·'/'·괄호가 나오기 전까지를 업체명으로 본다 */
-  const t = ctBare(co).split(" "); const base = [t[0]]; let i = 1;
+  let b0 = ctBare(co); CT_ALIAS.forEach(([re,to])=>{ b0 = b0.replace(re, to); });
+  const t = b0.split(" "); const base = [t[0]]; let i = 1;
   for (; i < t.length; i++) { const w = t[i]; if (w==="/" || /^[(\[]/.test(w) || CT_DEPT.test(w)) break; base.push(w); }
+  if (CT_GENERIC.has(base.join(" "))) return [b0, ""];
   return [base.join(" ").replace(/[\/,]+$/,"").trim(), t.slice(i).join(" ").replace(/^\/\s*/,"").trim()];
 }
 const ctNorm = s => String(s||"").toLowerCase().replace(/㈜|\(주\)|주식회사/g,"").replace(/[\s·.,\-_/()\[\]&'"]/g,"");
@@ -3086,11 +3096,28 @@ function ctPrep(headers, rows){
     p.n = {}; Object.keys(p.s).forEach(k=>p.n[k] = ctNorm(p.s[k]));
     p.dg = ctDigits(p.hp+" "+p.tel+" "+p.fax); p.cho = { co:ctCho(ctBare(p.co)), person:ctCho(p.nm) };
     return p; });
+  /* 앞부분이 다른 업체명과 같으면(띄어쓰기 단위) 그 업체로 합친다: 'CJ 제일제당 실수요 전문점' → 'CJ 제일제당' */
+  const lc = s => s.toLowerCase().replace(/\s+/g," ").trim();
+  const bases = new Set(people.map(p=>lc(p.base)).filter(Boolean)), root = {};
+  { /* 두 단어 이상이 같은 업체명이 2곳 이상이면 그 앞부분을 업체명으로 본다: 'CJ ENM 상생'·'CJ ENM 커머스부문' → 'CJ ENM' */
+    const cnt = {}; [...bases].forEach(b=>{ if (CT_KEEP.has(b)) return; const t=b.split(" "); for (let k=2;k<t.length;k++){ const pre=t.slice(0,k).join(" "); cnt[pre]=(cnt[pre]||0)+1; } });
+    const real = [...bases];
+    Object.keys(cnt).forEach(pre=>{ if (cnt[pre] < 2 || CT_GENERIC.has(pre.split(" ")[0])) return;
+      /* 실제 업체명(예: 'Natural Life Nutrition Inc.')이 그 앞부분보다 길고 여러 곳의 앞부분이면 실제 업체명을 쓴다 */
+      if (real.some(r=>r.startsWith(pre+" ") && real.filter(x=>x===r || x.startsWith(r+" ")).length >= 2)) return;
+      bases.add(pre); }); }
+  const rootOf = b => { if (root[b] !== undefined) return root[b]; root[b] = b;
+    if (CT_KEEP.has(b)) return b; const t = b.split(" ");
+    for (let k=t.length-1; k>=1; k--) { const pre = t.slice(0,k).join(" ");   /* 가장 긴 앞부분부터 → 그 업체의 묶음을 따라간다 */
+      if (bases.has(pre) && !CT_GENERIC.has(pre) && pre.replace(/\s/g,"").length >= 2) { root[b] = rootOf(pre); break; } }
+    return root[b]; };
+  people.forEach(p=>{ const b = lc(p.base); const r = b ? rootOf(b) : b;
+    if (r && r !== b) { const extra = p.base.split(/\s+/).slice(r.split(" ").length).join(" "); p.dept = (extra+" "+p.dept).trim(); p.base = p.base.split(/\s+/).slice(0, r.split(" ").length).join(" "); } });
   const map = new Map();
   people.forEach(p=>{ const k = ctKey(p.base) || ctKey(p.co) || "#"+p.row; if (!map.has(k)) map.set(k, { key:k, people:[] }); map.get(k).people.push(p); });
   const groups = [...map.values()].map(gr=>{
     const P = gr.people, most = f => { const c={}; P.forEach(p=>{ const v=f(p); if (v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""; };
-    const whole = P.filter(p=>!p.dept); gr.co = whole.length ? whole.map(p=>p.co).sort((a,b)=>whole.filter(p=>p.co===b).length-whole.filter(p=>p.co===a).length)[0] : P[0].base;
+    const whole = P.filter(p=>!p.dept); gr.co = CT_NAME[gr.key] || (whole.length ? whole.map(p=>p.co).sort((a,b)=>whole.filter(p=>p.co===b).length-whole.filter(p=>p.co===a).length)[0] : P[0].base);
     gr.depts = [...new Set(P.map(p=>p.dept).filter(Boolean))]; gr.nn = ctNorm(gr.co+" "+P.map(p=>p.co).join(" ")); gr.cat = most(p=>p.cat) || "기타"; gr.web = most(p=>p.web);
     gr.region = most(p=>ctRegion(p.ad)) || most(p=>ctRegion(p.fac));
     gr.last = P.reduce((a,p)=>p.last>a?p.last:a,""); gr.ini = ctIni(gr.co); gr.sortName = ctBare(gr.co);
