@@ -2793,7 +2793,7 @@ let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(
 /* ---------- 원료 DB (BASE+"rm") ----------
    구글 시트 「원료 DB (협력 업체 원료 스펙 통합)」를 시트에 붙인 중계 웹 앱(Apps Script)으로 읽어 온다.
    중계 웹 앱은 로그인 토큰과 멤버 명단(members/{메일})을 확인한 사람에게만 데이터를 준다. 시트는 읽기만 한다. */
-const RM_RELAY = "";   /* Apps Script 웹 앱 주소(…/exec). 비어 있으면 연결 준비 안내를 보여 줌 */
+const RM_RELAY = "https://script.google.com/macros/s/AKfycbxPrqPNvMVxcO7cLPIpOjzj5moE-9Y81ThixS8hKVr6bdyVHO2e5EJV5vIgOoAjPxYS/exec";   /* Apps Script 웹 앱 주소(…/exec). 비어 있으면 연결 준비 안내를 보여 줌 */
 const RM_SHEET_URL = "https://docs.google.com/spreadsheets/d/1X6B_gyGb-YTj0Mq-m4ww-vrtzyevxJpAKA6Nb6dR5F0/edit";
 const RM = { rows:null, at:0, updated:"", loading:false, err:null, q:"", scope:"all", f:{}, sort:"date", shown:90, tick:null, built:false };
 const RM_SCOPES = [["all","전체"],["name","원료명"],["func","기능성"],["point","소구점·특이사항"],["marker","지표성분"],["form","제형"],["origin","원산지"],["sup","공급사"]];
