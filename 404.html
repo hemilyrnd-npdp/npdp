@@ -985,6 +985,30 @@ button.wr-k.on{background:color-mix(in srgb,var(--cc) 12%,var(--surface));border
 @media (max-width:1099px){.wr-sum{grid-template-columns:repeat(3,minmax(0,1fr))}.wr-k.main{grid-column:1/-1}}
 @media (max-width:760px){.wr{padding:10px 12px 32px}.wr-cols{grid-template-columns:1fr}.wr-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.wr-tags{max-width:none}.wr-card header{flex-wrap:wrap}}
 @media print{.wr-wbar,.wr .rm-search,.wr .rm-head .btn{display:none}.wr{overflow:visible}.wr-card{break-inside:avoid;box-shadow:none}}
+.wr-th{flex:none;width:46px;height:46px;border-radius:9px;overflow:hidden;background:var(--sunk);margin-top:-2px}
+.wr-th img{width:100%;height:100%;object-fit:cover;display:block}
+.wr-ebtn{font:inherit;font-size:12px;font-weight:700;padding:2px 10px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);cursor:pointer;margin-left:4px}
+.wr-ebtn:hover{border-color:var(--accent);color:var(--accent)}
+.wr-sh .wr-ebtn.add{margin-left:10px;color:var(--cc);border-color:color-mix(in srgb,var(--cc) 45%,var(--line))}
+.wr-box h3{display:flex;align-items:center;gap:6px}.wr-box h3 .wr-ebtn{margin-left:auto}
+.wr-kind.lock{color:var(--warn);font-weight:700}
+.wr-dls{display:inline-flex;gap:4px}
+.wr-ed{display:flex;flex-direction:column;gap:12px;padding:4px 0}
+.wr-et{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.wr-et>div{display:flex;gap:6px}.wr-et input#wr-etit{flex:1;min-width:0}.wr-et input,.wr-er input,.wr-eb input,.wr-eb textarea{font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--fg)}
+.wr-e2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wr-es{background:var(--sunk);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.wr-esh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.wr-esh .wr-faint{font-size:11.5px}
+.wr-del{margin-left:auto;font-size:12px;color:var(--iss,#d23a2c);display:inline-flex;gap:4px;align-items:center}
+.wr-el{display:flex;flex-direction:column;gap:5px}
+.wr-er{display:flex;gap:5px;align-items:center}.wr-er input{flex:1;min-width:0}.wr-er select{flex:none;font:inherit;font-size:12px;padding:5px 4px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg)}
+.wr-es>.btn{align-self:flex-start}
+.wr-hint{margin:0;font-size:12px;color:var(--muted)}
+.wr-eb{display:flex;flex-direction:column;gap:5px;background:var(--sunk);border-radius:10px;padding:10px}
+.wr-emsg{font-size:13px;color:var(--warn);font-weight:600}
+.drawer:has(.wr-ed){width:min(1080px,96vw)}
+@media (max-width:760px){.wr-e2{grid-template-columns:1fr}.wr-dls .btn{padding:4px 8px}}
+.wr-et input#wr-eno{width:56px;flex:none;text-align:center}
 </style>
 </head>
 <body>
@@ -3832,7 +3856,7 @@ function wrItems(t){
   const ln = (line,s,e) => { const lead = line.length - line.replace(/^\s+/,"").length, txt = line.trim();
     const off = s + (line.length - line.replace(/^\s+/,"").length);
     let k = "l2"; if (/^[-–·•]\s?/.test(txt) && lead <= 4) k = "l1"; else if (/^(→|=>|⇒|->)/.test(txt) || lead >= 5) k = "cn"; else if (lead <= 1) k = "l0";
-    return { k, html: wrSpan(v, runs, off, e), t: txt, hl: lc(s,e) }; };
+    return { k, html: wrSpan(v, runs, off, e), t: txt, hl: lc(s,e), lead: line.slice(0, lead) }; };
   const closeG = () => { if (gp && !gp.used) out.push({ grp:"", no:"", title:gp.title, th:gp.th, lines:gp.lines, hl:gp.hl }); gp = null; };
   v.split("\n").forEach(line=>{
     const s = pos, e = pos + line.length; pos = e + 1;
@@ -3840,12 +3864,12 @@ function wrItems(t){
     if (!line.trim()) { cur = null; return; }
     const m = line.match(/^\s?(\d+)\)\s*(.*)$/), g = line.match(/^\s?(\d+)\.\s+(\S.*)$/);
     if (m) { if (gp) gp.used = true; const ts = e - m[2].length;
-      cur = { grp: gp ? gp.title : "", no:m[1], title:m[2].trim(), th: wrSpan(v, runs, ts, e).trim(), lines:[], hl:cs }; out.push(cur); }
+      cur = { grp: gp ? gp.title : "", no:m[1], title:m[2].trim(), th: wrSpan(v, runs, ts, e).trim(), lines:[], hl:cs, s0:s, e0:e, thl:cs }; out.push(cur); }
     else if (g && (!cur || line.length - line.replace(/^\s+/,"").length <= 1)) { closeG(); cur = null; const ts = e - g[2].length;
       gp = { title:g[2].trim(), th: wrSpan(v, runs, ts, e), lines:[], hl:cs, used:false }; }
-    else if (cur) { cur.lines.push(ln(line,s,e)); Object.assign(cur.hl, cs); }
+    else if (cur) { cur.lines.push(ln(line,s,e)); Object.assign(cur.hl, cs); cur.e0 = e; }
     else if (gp && !gp.used) { gp.lines.push(ln(line,s,e)); Object.assign(gp.hl, cs); }
-    else { cur = { grp: gp ? gp.title : "", no:"", title:"", th:"", lines:[ln(line,s,e)], hl:cs }; out.push(cur); }
+    else { cur = { grp: gp ? gp.title : "", no:"", title:"", th:"", lines:[ln(line,s,e)], hl:cs, s0:s, e0:e }; out.push(cur); }
   });
   closeG();
   return out;
@@ -3853,7 +3877,8 @@ function wrItems(t){
 const wrDepts = it => { const o = new Set(); [it.title].concat(it.lines.map(l=>l.t)).forEach(s=>{ (String(s).match(/\(▷\s*[^)]+\)/g)||[]).forEach(x=>o.add(x.replace(/^\(▷\s*|\)$/g,"").trim())); }); return [...o]; };
 /* 구역: 전주·금주 항목을 제목으로 짝지어 카드로 */
 function wrCards(sec){
-  const P = [].concat(...sec.prev.map(wrItems)), C = [].concat(...sec.cur.map(wrItems));
+  const tag = side => (t,ci) => wrItems(t).map(it=>Object.assign(it,{ ci, side }));
+  const P = [].concat(...sec.prev.map(tag("prev"))), C = [].concat(...sec.cur.map(tag("cur")));
   const keyOf = (it,i,side) => it.title ? wrKey(it.title) : "__"+side+i;
   const pm = new Map(); P.forEach((it,i)=>{ let k = keyOf(it,i,"p"); while (pm.has(k)) k += "+"; pm.set(k,it); it._k = k; });
   const used = new Set(), cards = [];
@@ -3916,15 +3941,16 @@ function wrLines(it){
   if (!it) return '<p class="wr-none">—</p>';
   return it.lines.length ? it.lines.map(l=>'<div class="wr-ln '+l.k+'">'+l.html+'</div>').join("") : '<p class="wr-none">(제목만 기재)</p>';
 }
-function wrCard(c, sk, i, cc){
-  const tags = [];
+function wrCard(c, sk, i, cc, ed){
+  const tags = [], im = wrImg(c.title);
+  const canEd = ed && !((c.cur && c.cur.s0==null) || (c.prev && c.prev.s0==null));
   if (c.cur && !c.prev) tags.push('<span class="wr-tag new">신규</span>');
   if (c.prev && !c.cur) tags.push('<span class="wr-tag fin">이번 주 계획 없음</span>');
   if (c.hl.r) tags.push('<span class="wr-tag iss">이슈</span>');
   if (c.hl.b) tags.push('<span class="wr-tag foc">중점</span>');
   return '<article class="wr-card '+cc+(c.hl.r?" is-iss":"")+(WR.focus===sk+":"+c.k?" flash":"")+'" id="wr-'+sk+'-'+i+'" data-ck="'+esc(sk+":"+c.k)+'">'+
-    '<header>'+(c.no?'<span class="wr-no num">'+esc(c.no)+'</span>':'')+'<div class="wr-tt">'+(c.grp?'<span class="wr-grp">'+esc(c.grp)+'</span>':'')+
-    '<h4>'+(c.th||esc(c.title)||'<span class="wr-faint">(제목 없음)</span>')+'</h4></div><div class="wr-tags">'+tags.join("")+'</div></header>'+
+    '<header>'+(im?'<span class="wr-th"><img src="'+esc(im.src)+'" alt="" loading="lazy"></span>':'')+(c.no?'<span class="wr-no num">'+esc(c.no)+'</span>':'')+'<div class="wr-tt">'+(c.grp?'<span class="wr-grp">'+esc(c.grp)+'</span>':'')+
+    '<h4>'+(c.th||esc(c.title)||'<span class="wr-faint">(제목 없음)</span>')+'</h4></div><div class="wr-tags">'+tags.join("")+(canEd?'<button type="button" class="wr-ebtn" data-edit="'+esc(sk)+'" data-ek="'+esc(c.k)+'">수정</button>':'')+'</div></header>'+
     '<div class="wr-cols"><div class="wr-col prev"><h5>전주 실적</h5>'+wrLines(c.prev)+'</div><div class="wr-col cur"><h5>금주 계획</h5>'+wrLines(c.cur)+'</div></div>'+
     (c.depts.length?'<footer>'+c.depts.map(d=>'<span class="wr-dept">▷ '+esc(d)+'</span>').join("")+'</footer>':'')+'</article>';
 }
@@ -3933,17 +3959,17 @@ function wrPass(c){
   if (WR.flt==="foc" && !c.hl.b) return false;
   return true;
 }
-function wrTable(rows, cls, title, ico){
-  if (!rows || !rows.length) return "";
-  return '<section class="wr-box '+cls+'"><h3><span aria-hidden="true">'+ico+'</span> '+title+'</h3><div class="wr-boxg">'+rows.map(x=>{
+function wrTable(rows, cls, title, ico, ed){
+  if ((!rows || !rows.length) && !ed) return "";
+  return '<section class="wr-box '+cls+'"><h3><span aria-hidden="true">'+ico+'</span> '+title+(ed?'<button type="button" class="wr-ebtn" data-ebox="'+cls+'">수정</button>':'')+'</h3>'+(rows&&rows.length?'':'<p class="wr-empty">비어 있음</p>')+'<div class="wr-boxg">'+rows.map(x=>{
     const d = wrTx(x.dept).trim(), v = wrTx(x.text);
     return '<div class="wr-bi">'+(d?'<span class="wr-bd">'+esc(d)+'</span>':'')+'<div class="wr-bt">'+wrSpan(v, wrRuns(x.text), 0, v.length).replace(/\n/g,"<br>")+'</div></div>'; }).join("")+'</div></section>';
 }
-function wrSections(cards, prefix){
+function wrSections(cards, prefix, ed){
   return WR_SECS.filter(([k])=>!WR.sec || WR.sec===k).map(([k,n,sub,cc])=>{
     const L = (cards[k]||[]).map((c,i)=>[c,i]).filter(([c])=>wrPass(c));
-    return '<section class="wr-sec '+cc+'"><div class="wr-sh"><h3>'+esc(n)+'</h3><span>'+esc(sub)+'</span><b class="num">'+L.length+'건</b></div>'+
-      (L.length ? '<div class="wr-grid">'+L.map(([c,i])=>wrCard(c, prefix+k, i, cc)).join("")+'</div>' : '<p class="wr-empty">'+(WR.flt?"조건에 맞는 항목이 없습니다.":"기재된 항목이 없습니다.")+'</p>')+'</section>';
+    return '<section class="wr-sec '+cc+'"><div class="wr-sh"><h3>'+esc(n)+'</h3><span>'+esc(sub)+'</span><b class="num">'+L.length+'건</b>'+(ed?'<button type="button" class="wr-ebtn add" data-add="'+k+'">＋ 항목 추가</button>':'')+'</div>'+
+      (L.length ? '<div class="wr-grid">'+L.map(([c,i])=>wrCard(c, prefix+k, i, cc, ed)).join("")+'</div>' : '<p class="wr-empty">'+(WR.flt?"조건에 맞는 항목이 없습니다.":"기재된 항목이 없습니다.")+'</p>')+'</section>';
   }).join("");
 }
 function wrReport(){
@@ -3956,14 +3982,19 @@ function wrReport(){
     '<button type="button" class="wr-k iss'+(WR.flt==="iss"?" on":"")+'" data-flt="iss"'+(r.iss?"":" disabled")+'><span>이슈</span><b class="num">'+r.iss+'</b><small>빨간 글씨</small></button>'+
     '<button type="button" class="wr-k foc'+(WR.flt==="foc"?" on":"")+'" data-flt="foc"'+(r.foc?"":" disabled")+'><span>중점</span><b class="num">'+r.foc+'</b><small>파란 글씨</small></button></div>';
   if (coopD.length) h += '<div class="wr-coop"><span>협조 요청</span>'+coopD.map(d=>'<b>'+esc(d)+'</b>').join("")+'</div>';
-  const kind = r.live ? "이번 주 원본 시트를 그대로 보여 줍니다 (읽기 전용). 고칠 때는 원본 시트에서 고쳐 주세요." :
+  let kind = r.live ? "이번 주 원본 시트를 그대로 보여 줍니다 (읽기 전용). 고칠 때는 원본 시트에서 고쳐 주세요." :
     (r.kind==="자동 스냅숏" ? "자동 스냅숏"+(r.saved?" · "+esc(r.saved)+" 저장":"")+" (읽기 전용)" : "지난 보고서 · "+esc(r.kind||"")+" · 원본 "+esc(r.src||"")+" (읽기 전용)");
-  h += '<p class="wr-kind">'+kind+'</p>';
+  const ed = wrEditable(r);
+  if (r.live) kind = !wrCanEdit() ? "이번 주 원본 시트를 그대로 보여 줍니다 (보기 권한 · 수정은 편집자·관리자만)." :
+    wrLockedNow() ? "⏳ 자동 초안 작성 중입니다 (금 16:00~16:40). 16:40 이후 새로 고치면 새 초안이 보이고 수정할 수 있습니다." :
+    "이번 주 원본 시트와 연결되어 있습니다. 카드의 [수정]으로 고치면 원본 시트의 같은 칸에 같은 형식·글자색으로 저장됩니다.";
+  h += '<p class="wr-kind'+(r.live&&wrLockedNow()?" lock":"")+'">'+kind+'</p>';
   if (r.note) h += '<p class="wr-note">※ '+esc(r.note)+'</p>';
   if (WR.sec || WR.flt) h += '<p class="wr-fl">'+(WR.sec?esc(WR_SECS.find(s=>s[0]===WR.sec)[1])+" 구역만":"")+(WR.sec&&WR.flt?" · ":"")+(WR.flt==="iss"?"이슈 항목만":WR.flt==="foc"?"중점 항목만":"")+' 보는 중 <button type="button" class="btn ghost" id="wr-all">전체 보기</button></p>';
-  h += wrSections(r.cards, "");
+  h += wrSections(r.cards, "", ed);
   if (!WR.flt) {
-    h += '<div class="wr-boxes">'+wrTable(r.share,"share","부서간 공유사항","📢")+wrTable(r.coop,"coop","부서간 협조사항","🤝")+wrTable(r.dec,"dec","경영진 결정사항","✅")+'</div>';
+    const eb = k => ed && r.rows && r.rows[k];
+    h += '<div class="wr-boxes">'+wrTable(r.share,"share","부서간 공유사항","📢",eb("share"))+wrTable(r.coop,"coop","부서간 협조사항","🤝",eb("coop"))+wrTable(r.dec,"dec","경영진 결정사항","✅",eb("dec"))+'</div>';
     r.blocksP.forEach((b,bi)=>{ h += '<h2 class="wr-blk">'+esc(b.title)+'</h2>'+wrSections(b.cards, "b"+bi)+'<div class="wr-boxes">'+wrTable(b.share,"share","부서간 공유사항","📢")+wrTable(b.coop,"coop","부서간 협조사항","🤝")+wrTable(b.dec,"dec","경영진 결정사항","✅")+'</div>'; });
     if (r.table && r.table.length) h += '<h2 class="wr-blk">신제품 현황표 (당시 양식)</h2><div class="wr-grid">'+r.table.map(t=>'<article class="wr-card c6"><header><div class="wr-tt"><h4>'+esc(t.label)+'</h4></div></header><div class="wr-cols"><div class="wr-col prev"><h5>전주</h5><div class="wr-ln l0">'+wrSpan(wrTx(t.prev),wrRuns(t.prev),0,wrTx(t.prev).length).replace(/\n/g,"<br>")+'</div></div><div class="wr-col cur"><h5>금주</h5><div class="wr-ln l0">'+wrSpan(wrTx(t.cur),wrRuns(t.cur),0,wrTx(t.cur).length).replace(/\n/g,"<br>")+'</div></div></div></article>').join("")+'</div>';
   }
@@ -4011,7 +4042,7 @@ function wrDraw(){
   const main = document.getElementById("main"); if (!main) return;
   if (!document.getElementById("wr-root")) {
     main.innerHTML = '<div class="wr" id="wr-root"><div class="wr-in"><div class="rm-head"><h2>주간 보고</h2><span class="rm-meta" id="wr-meta"></span><span class="spacer"></span>'+
-      '<button class="btn" id="wr-reload" type="button">↻ 새로 고침</button><a class="btn" id="wr-open" target="_blank" rel="noopener" hidden>원본 시트 열기</a><a class="btn ghost" id="wr-hist" target="_blank" rel="noopener" hidden>이력 시트</a></div>'+
+      '<button class="btn" id="wr-reload" type="button">↻ 새로 고침</button><span class="wr-dls" role="group" aria-label="내려받기"><button class="btn" type="button" data-dl="xlsx" title="현재 양식 엑셀 (고른 주차)">⬇ 엑셀</button><button class="btn" type="button" data-dl="pdf" title="현재 양식 PDF (고른 주차)">PDF</button><button class="btn" type="button" data-dl="ppt" title="비주얼 PPT (고른 주차)">PPT</button></span><a class="btn" id="wr-open" target="_blank" rel="noopener" hidden>원본 시트 열기</a><a class="btn ghost" id="wr-hist" target="_blank" rel="noopener" hidden>이력 시트</a></div>'+
       '<div class="wr-wbar"><button type="button" class="btn ghost" id="wr-prev" aria-label="이전 주">‹</button><div class="wr-weeks" id="wr-weeks" role="group" aria-label="보고 주차"></div><button type="button" class="btn ghost" id="wr-next" aria-label="다음 주">›</button></div>'+
       '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="wr-q" type="search" autocomplete="off" placeholder="전체 주간 보고에서 검색 — 제품·거래처·키워드 (예: 프로틴바, 코스트코, 시생산, 표시사항)" aria-label="주간 보고 검색"></label>'+
       '<div id="wr-body" class="wr-body"></div></div></div>';
@@ -4022,6 +4053,10 @@ function wrDraw(){
     root.querySelector("#wr-reload").addEventListener("click", ()=>wrLoad(true));
     root.addEventListener("click", e=>{
       const w = e.target.closest("[data-wk]"); if (w) { wrPick(w.dataset.wk); return; }
+      const ed = e.target.closest("[data-edit]"); if (ed) { wrEdit(ed.dataset.edit, ed.dataset.ek); return; }
+      const ad = e.target.closest("[data-add]"); if (ad) { wrEdit(ad.dataset.add, null); return; }
+      const eb = e.target.closest("[data-ebox]"); if (eb) { wrEditBox(eb.dataset.ebox); return; }
+      const dl = e.target.closest("[data-dl]"); if (dl) { wrDownload(dl.dataset.dl, dl); return; }
       const go = e.target.closest("[data-go]"); if (go) { wrPick(go.dataset.go, go.dataset.ck); return; }
       if (e.target.closest("#wr-prev") || e.target.closest("#wr-next")) { const i = WR.list.findIndex(r=>r.date===WR.sel) + (e.target.closest("#wr-prev")?1:-1); if (WR.list[i]) wrPick(WR.list[i].date); return; }
       const s = e.target.closest("[data-sec]"); if (s) { WR.sec = WR.sec===s.dataset.sec ? "" : s.dataset.sec; wrDrawBody(); return; }
@@ -4036,6 +4071,226 @@ function renderWr(){
     WR.tick = setInterval(()=>{ if (routeKey().view==="wr" && document.visibilityState==="visible") wrLoad(true); }, 5*60e3);
     document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="wr" && document.visibilityState==="visible" && Date.now()-WR.at > 3*60e3) wrLoad(true); });
   }
+}
+
+/* ===== 주간 보고: 제품 이미지 · 수정 · 내려받기 ===== */
+/* 제품 이미지: 일정 보드에 올린 제품 이미지(S.products · S.imgs)를 제목으로 찾아 붙인다 */
+function wrImg(title){
+  if (typeof S === "undefined" || !S.products || !S.imgs) return null;
+  const k = wrKey(String(title||"").split("_")[0]); if (k.length < 2) return null;
+  let best = null, bl = 0;
+  Object.values(S.products).forEach(p=>{ const src = S.imgs[p.id]; if (!src) return;
+    const pk = wrKey(p.name); if (pk.length < 3) return;
+    if ((k.includes(pk) || pk.includes(k)) && pk.length > bl) { best = { src, name:p.name }; bl = pk.length; } });
+  return best;
+}
+const wrRole = () => { try { return (window.npdpAccount && window.npdpAccount() || {}).role || ""; } catch(_) { return ""; } };
+const wrCanEdit = () => wrRole()==="editor" || wrRole()==="admin";
+function wrLockedNow(){ const k = new Date(Date.now()+9*36e5), m = k.getUTCHours()*60+k.getUTCMinutes(); return k.getUTCDay()===5 && m>=960 && m<1000; }
+const wrEditable = r => !!(r && r.live && r.rows && wrCanEdit() && !wrLockedNow());
+async function wrPost(payload){
+  const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
+  const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({ idToken:tok }, payload)) });
+  return res.json();
+}
+const WR_SAVE_ERR = { no_edit:"수정 권한이 없습니다(편집자·관리자만). 관리자에게 권한을 요청해 주세요.",
+  locked:"지금은 자동 초안 작성 중이라 저장할 수 없습니다(금 16:00~16:40). 16:40 이후 새로 고쳐 주세요.",
+  conflict:"다른 사람이 먼저 고쳤습니다. 새로 고침 후 다시 저장해 주세요.", stale_week:"원본 시트가 다음 주 보고서로 바뀌었습니다. 새로 고친 뒤 다시 확인해 주세요.",
+  bad_cell:"이 칸은 사이트에서 고칠 수 없습니다.", bad_request:"저장할 내용이 올바르지 않습니다." };
+/* 셀 [s,e) 를 새 글(text, runs)로 바꾼 셀 */
+function wrSplice(cell, s, e, text, truns){
+  const v = wrTx(cell), runs = wrRuns(cell), d = text.length - (e - s), out = [];
+  runs.forEach(([a,b,k])=>{
+    if (b <= s) out.push([a,b,k]); else if (a >= e) out.push([a+d,b+d,k]);
+    else { if (a < s) out.push([a,s,k]); if (b > e) out.push([e+d,b+d,k]); } });
+  truns.forEach(([a,b,k])=>out.push([a+s,b+s,k]));
+  return { v: v.slice(0,s) + text + v.slice(e), r: out.filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]) };
+}
+/* 편집 결과 → 셀 형식 글 (" N) 제목", "   - 하위", "     이어짐") + 줄별 글자색 */
+function wrCompose(no, title, tk, lines){
+  let t = "", r = [];
+  const add = (str, k) => { const a = t.length; t += str; if (k) { const lead = str.length - str.replace(/^\s+/,"").length; r.push([a+lead, a+str.length, k]); } };
+  add(" "+no+") "+title.trim(), tk);
+  lines.forEach(L=>{ const x = L.t.trim(); if (!x) return;
+    let lead;
+    if (/^[-–]/.test(x)) lead = "   "; else if (/^(→|=>|⇒|->)/.test(x)) lead = "     "; else if (L.lead != null && L.orig === x) lead = L.lead; else if (/^([*•·]|[a-z]\.|\()/.test(x)) lead = "     "; else { t += "\n"; add("   - "+x, L.k); return; }
+    t += "\n"; add(lead + x, L.k); });
+  return { text:t, runs:r };
+}
+const wrHlKey = hl => hl && hl.r ? "r" : hl && hl.b ? "b" : hl && hl.g ? "g" : "";
+function wrLineRow(t, k, lead, orig){
+  return '<div class="wr-er" data-lead="'+esc(lead==null?"":lead)+'" data-has="'+(lead==null?0:1)+'" data-orig="'+esc(orig||"")+'"><select aria-label="글자색"><option value="">일반</option><option value="r"'+(k==="r"?" selected":"")+'>🔴 이슈</option><option value="b"'+(k==="b"?" selected":"")+'>🔵 중점</option>'+(k==="g"?'<option value="g" selected>🟢 녹색</option>':'')+'</select>'+
+    '<input type="text" value="'+esc(t)+'" placeholder="- 하위 내용 (→ 로 시작하면 이어지는 줄)"><button type="button" class="dx-x inline" data-delln aria-label="줄 지우기">×</button></div>';
+}
+function wrSidePanel(side, it, label){
+  const lines = it ? it.lines : [];
+  return '<section class="wr-es" data-side="'+side+'"><div class="wr-esh"><b>'+label+'</b>'+(it?'<label class="wr-del"><input type="checkbox" data-delitem> 이 칸에서 항목 지우기</label>':'<span class="wr-faint">이 칸에 아직 없음 — 줄을 적으면 새로 들어갑니다</span>')+'</div>'+
+    '<div class="wr-el">'+lines.map(l=>wrLineRow(l.t, wrHlKey(l.hl), l.lead, l.t)).join("")+(lines.length?"":wrLineRow("", ""))+'</div>'+
+    '<button type="button" class="btn ghost" data-addln>＋ 줄 추가</button></section>';
+}
+function wrReadSide(d, side){
+  const sec = d.querySelector('.wr-es[data-side="'+side+'"]'); if (!sec) return null;
+  return { del: !!sec.querySelector("[data-delitem]:checked"),
+    lines: [...sec.querySelectorAll(".wr-er")].map(x=>({ k:x.querySelector("select").value, t:x.querySelector("input").value, lead: x.dataset.has==="1" ? x.dataset.lead : null, orig:x.dataset.orig })) };
+}
+/* 카드 수정 (sk = 구역 키, c = 카드 / 새 항목이면 c = null) */
+function wrEdit(sk, ck){
+  const r = wrCur(); if (!wrEditable(r)) return;
+  const c = ck ? (r.cards[sk]||[]).find(x=>x.k===ck) : null;
+  const secName = WR_SECS.find(x=>x[0]===sk)[1];
+  const maxNo = Math.max(0, ...(r.cards[sk]||[]).map(x=>+x.no||0));
+  const no = c ? (c.no || String(maxNo+1)) : String(maxNo+1);
+  const tk = c ? wrHlKey((c.cur&&c.cur.thl)||(c.prev&&c.prev.thl)||{}) : "";
+  drawer('<h3>'+(c?"항목 수정":"새 항목 추가")+' · '+esc(secName)+'</h3><div class="ctx">이번 주 원본 시트의 같은 칸에 같은 형식·글자색으로 저장합니다. 빨강 = 이슈, 파랑 = 중점.</div>'+
+    '<div class="wr-ed"><label class="wr-et"><span>번호·제목</span><div><input class="num" id="wr-eno" value="'+esc(no)+'" aria-label="번호" size="3"><input id="wr-etit" value="'+esc(c?c.title:"")+'" placeholder="예: 황성주 박사의 ○○○_거래처" aria-label="제목">'+
+    '<select id="wr-etk" aria-label="제목 글자색"><option value="">일반</option><option value="r"'+(tk==="r"?" selected":"")+'>🔴 이슈</option><option value="b"'+(tk==="b"?" selected":"")+'>🔵 중점</option></select></div></label>'+
+    '<div class="wr-e2">'+wrSidePanel("prev", c&&c.prev, "전주 실적")+wrSidePanel("cur", c&&c.cur, "금주 계획")+'</div>'+
+    '<p class="wr-hint">줄 앞 「-」는 하위 줄, 「→」는 앞 줄에 이어지는 줄로 저장됩니다. 아무 기호 없이 적으면 「- 」를 붙입니다. 빈 줄은 저장하지 않습니다.</p></div>'+
+    '<div class="dactions"><span class="wr-emsg" id="wr-emsg"></span><div class="spacer"></div><button class="btn ghost" data-close type="button">취소</button><button class="btn primary" id="wr-esave" type="button">원본 시트에 저장</button></div>', d=>{
+    d.addEventListener("click", e=>{
+      if (e.target.closest("[data-addln]")) { e.target.closest(".wr-es").querySelector(".wr-el").insertAdjacentHTML("beforeend", wrLineRow("", "")); e.target.closest(".wr-es").querySelector(".wr-er:last-child input").focus(); return; }
+      if (e.target.closest("[data-delln]")) { e.target.closest(".wr-er").remove(); return; } });
+    d.querySelector("#wr-esave").addEventListener("click", ()=>wrSaveCard(d, r, sk, c));
+  });
+}
+function wrCellAddr(r, sk, side, ci){ const rows = r.rows[sk]; return (side==="prev"?"D":"G") + rows[side][ci]; }
+async function wrSaveCard(d, r, sk, c){
+  const msg = d.querySelector("#wr-emsg"), btn = d.querySelector("#wr-esave");
+  const no = d.querySelector("#wr-eno").value.trim().replace(/\D/g,"") || "1", title = d.querySelector("#wr-etit").value.trim(), tk = d.querySelector("#wr-etk").value;
+  if (!title) { msg.textContent = "제목을 적어 주세요."; return; }
+  const edits = {}; const cellOf = a1 => edits[a1];
+  const sec = r[sk], rows = r.rows[sk];
+  ["prev","cur"].forEach(side=>{
+    const f = wrReadSide(d, side), it = c && c[side];
+    const has = f.lines.some(l=>l.t.trim());
+    if (it) {
+      const a1 = wrCellAddr(r, sk, side, it.ci);
+      const base = edits[a1] ? edits[a1].cell : sec[side][it.ci];
+      if (!edits[a1]) edits[a1] = { cell: base, old: wrTx(sec[side][it.ci]), or: wrRuns(sec[side][it.ci]) };
+      if (f.del || !has) { // 항목 지우기 (앞뒤 빈 줄 하나 정리)
+        const v = wrTx(base); let s = it.s0, e = it.e0;
+        if (v.slice(e, e+2)==="\n\n") e += 2; else if (v.slice(s-2, s)==="\n\n") s -= 2; else if (v[e]==="\n") e += 1;
+        edits[a1].cell = wrSplice(base, s, e, "", []);
+      } else {
+        const comp = wrCompose(no, title, tk, f.lines);
+        edits[a1].cell = wrSplice(base, it.s0, it.e0, comp.text, comp.runs);
+      }
+    } else if (has) { // 새로 넣기: 그 구역 마지막 칸 끝에
+      const row = rows[side].length ? rows[side][rows[side].length-1] : rows.all[rows.all.length-1];
+      const a1 = (side==="prev"?"D":"G") + row, ci = rows[side].indexOf(row);
+      const base = edits[a1] ? edits[a1].cell : (ci>=0 ? sec[side][ci] : "");
+      if (!edits[a1]) edits[a1] = { cell: base, old: wrTx(base), or: wrRuns(base) };
+      const v = wrTx(base), comp = wrCompose(no, title, tk, f.lines);
+      const head = v.replace(/\s+$/,""), sep = head ? "\n\n" : "";
+      const nc = wrSplice(base, head.length, v.length, sep + comp.text, comp.runs.map(([a,b,k])=>[a+sep.length,b+sep.length,k]));
+      edits[a1].cell = nc;
+    }
+  });
+  const sig = (v, rr) => JSON.stringify(rr.map(([a,b,k])=>{ while (a<b && /\s/.test(v[a])) a++; while (b>a && /\s/.test(v[b-1])) b--; return [a,b,k]; }).filter(x=>x[1]>x[0]));
+  const list = Object.entries(edits).filter(([,x])=>wrTx(x.cell)!==x.old || sig(x.old, wrRuns(x.cell))!==sig(x.old, x.or)).map(([cell,x])=>({ cell, old:x.old, v:wrTx(x.cell), r:wrRuns(x.cell) }));
+  if (!list.length) { closeDrawer(); return; }
+  await wrSend(list, msg, btn);
+}
+/* 공유·협조·결정 수정 */
+function wrEditBox(k){
+  const r = wrCur(); if (!wrEditable(r) || !r.rows[k]) return;
+  const names = { share:"부서간 공유사항", coop:"부서간 협조사항", dec:"경영진 결정사항" };
+  const rows = r.rows[k].all;
+  const cur = row => { const i = r.rows[k].items.indexOf(row); return i>=0 ? r[k][i] : { dept:"", text:"" }; };
+  drawer('<h3>'+names[k]+' 수정</h3><div class="ctx">원본 시트의 '+rows.map(x=>"D"+x+"·E"+x).join(", ")+' 칸에 저장합니다. 칸 수는 시트와 같습니다.</div><div class="wr-ed">'+
+    rows.map(row=>{ const x = cur(row); return '<div class="wr-eb" data-row="'+row+'"><input value="'+esc(wrTx(x.dept))+'" placeholder="부서" aria-label="부서"><textarea rows="3" placeholder="내용" aria-label="내용">'+esc(wrTx(x.text))+'</textarea></div>'; }).join("")+
+    '</div><div class="dactions"><span class="wr-emsg" id="wr-emsg"></span><div class="spacer"></div><button class="btn ghost" data-close type="button">취소</button><button class="btn primary" id="wr-esave" type="button">원본 시트에 저장</button></div>', d=>{
+    d.querySelector("#wr-esave").addEventListener("click", async ()=>{
+      const list = [];
+      d.querySelectorAll(".wr-eb").forEach(b=>{ const row = +b.dataset.row, x = cur(row);
+        const nd = b.querySelector("input").value.replace(/\s+$/,""), nt = b.querySelector("textarea").value.replace(/\s+$/,"");
+        if (nd !== wrTx(x.dept)) list.push({ cell:"D"+row, old:wrTx(x.dept), v:nd, r: nd===wrTx(x.dept)?wrRuns(x.dept):[] });
+        if (nt !== wrTx(x.text)) list.push({ cell:"E"+row, old:wrTx(x.text), v:nt, r:[] }); });
+      if (!list.length) { closeDrawer(); return; }
+      await wrSend(list, d.querySelector("#wr-emsg"), d.querySelector("#wr-esave"));
+    }); });
+}
+async function wrSend(list, msg, btn){
+  btn.disabled = true; msg.textContent = "저장하는 중…";
+  try {
+    const j = await wrPost({ action:"wrsave", date: wrCur().date, edits: list });
+    if (!j.ok) { msg.textContent = WR_SAVE_ERR[j.error] || ("저장하지 못했습니다 ("+j.error+")"); btn.disabled = false;
+      if (j.live && (j.error==="conflict" || j.error==="stale_week")) { wrSetLive(j.live); wrDrawBody(); } return; }
+    wrSetLive(j.live); closeDrawer(); wrDrawBody(); toast("원본 시트에 저장했습니다.");
+  } catch(e) { msg.textContent = "저장하지 못했습니다: " + (e && e.message || e); btn.disabled = false; }
+}
+function wrSetLive(live){
+  if (!live || !WR.list) return;
+  const rep = wrPrep(Object.assign({}, live, { live:true }));
+  const i = WR.list.findIndex(x=>x.date===live.date);
+  if (i >= 0) WR.list[i] = rep; else { WR.list.unshift(rep); WR.list.sort((a,b)=>b.date.localeCompare(a.date)); }
+}
+/* 내려받기 */
+function wrSave(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+async function wrDownload(fmt, btn){
+  const r = wrCur(); if (!r) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "만드는 중…";
+  try {
+    if (fmt === "ppt") await wrPpt(r);
+    else {
+      const j = await wrPost({ action:"wrfile", date:r.date, fmt });
+      if (!j.ok) throw new Error(j.error==="old_relay"||!j.kind ? "중계 웹 앱을 새 판으로 배포해 주세요" : j.error);
+      const bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+      wrSave(new Blob([u8], { type:j.mime }), j.name);
+    }
+  } catch(e) { toast("내려받지 못했습니다: " + (e && e.message || e)); }
+  btn.disabled = false; btn.textContent = old;
+}
+/* PPT (비주얼판) — PptxGenJS를 필요할 때만 불러옴 */
+function wrLoadPptx(){
+  if (window.PptxGenJS) return Promise.resolve();
+  return new Promise((ok, no)=>{ const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"; s.onload = ok; s.onerror = ()=>no(new Error("PPT 도구를 불러오지 못했습니다")); document.head.appendChild(s); });
+}
+async function wrPpt(r){
+  await wrLoadPptx();
+  const P = new PptxGenJS(); P.layout = "LAYOUT_WIDE";
+  const F = "Pretendard", INK = "1D2420", MUTED = "626B64", RED = "D23A2C", BLUE = "2457C9", GREEN = "1F6B52";
+  const SC = { pd:"3D7A5C", st:"B37718", sg:"7454B8" };
+  const d = r.date.split("-"), title = "상품화본부 주간보고_"+(r.wk||(d[0]+"년 "+(+d[1])+"월"))+"_"+d[1]+d[2];
+  const foot = s => { s.addText("(주)해밀리 상품화본부 · 내부 보고용", { x:0.4, y:7.1, w:8, h:0.3, fontFace:F, fontSize:9, color:"8E968F" });
+    s.addText("㈜해밀리", { x:11.4, y:7.1, w:1.5, h:0.3, fontFace:F, fontSize:10, bold:true, color:GREEN, align:"right" }); };
+  const col = { r:RED, b:BLUE, g:"1F9A55" };
+  const runsOf = it => !it ? [{ text:"—", options:{ color:"8E968F" } }] : it.lines.map((l,i)=>({ text:(i?"\n":"")+l.t, options:{ color: col[wrHlKey(l.hl)] || (l.k==="cn"?MUTED:INK), bold: !!wrHlKey(l.hl), indentLevel: l.k==="cn"||l.k==="l2" ? 1 : 0 } }));
+  let s = P.addSlide(); s.background = { color:GREEN };
+  s.addText("상품화본부 주간 보고", { x:0.8, y:2.3, w:11.5, h:1, fontFace:F, fontSize:40, bold:true, color:"FFFFFF" });
+  s.addText((r.wk||"")+" · 보고일 "+r.date.replace(/-/g,". ")+". "+(r.dow||""), { x:0.8, y:3.4, w:11.5, h:0.6, fontFace:F, fontSize:20, color:"DCEBE3" });
+  s.addText("전주 "+(r.prev||"")+"   ·   금주 "+(r.cur||""), { x:0.8, y:4.0, w:11.5, h:0.5, fontFace:F, fontSize:16, color:"DCEBE3" });
+  s.addText("(주)해밀리 상품화본부 · 내부 보고용", { x:0.8, y:6.6, w:8, h:0.4, fontFace:F, fontSize:12, color:"DCEBE3" });
+  s = P.addSlide(); s.addText("보고 요지", { x:0.5, y:0.35, w:8, h:0.6, fontFace:F, fontSize:26, bold:true, color:INK });
+  const kp = [["상품화", (r.cards.pd||[]).length, SC.pd],["안정화", (r.cards.st||[]).length, SC.st],["전략화", (r.cards.sg||[]).length, SC.sg],["이슈", r.iss, RED],["중점", r.foc, BLUE]];
+  kp.forEach(([n,v,c],i)=>{ const x = 0.5 + i*2.5; s.addShape(P.ShapeType.roundRect, { x, y:1.3, w:2.3, h:1.5, fill:{ color:"FFFFFF" }, line:{ color:c, width:2 }, rectRadius:0.12 });
+    s.addText([{ text:String(v), options:{ fontSize:40, bold:true, color:c, breakLine:true } },{ text:n+" 항목", options:{ fontSize:14, color:MUTED } }], { x, y:1.35, w:2.3, h:1.4, fontFace:F, align:"center", valign:"middle" }); });
+  const hot = []; WR_SECS.forEach(([k,n])=>(r.cards[k]||[]).forEach(c=>{ if (c.hl.r || c.hl.b) hot.push([n.slice(3), c]); }));
+  s.addText(hot.length ? hot.slice(0,9).map(([n,c],i)=>({ text:(i?"\n":"")+(c.hl.r?"● 이슈  ":"● 중점  ")+"["+n+"] "+c.title, options:{ color:c.hl.r?RED:BLUE, bold:true } })) : [{ text:"이번 주 이슈·중점 표시 항목 없음", options:{ color:MUTED } }],
+    { x:0.5, y:3.2, w:12.3, h:3.6, fontFace:F, fontSize:15, valign:"top", paraSpaceAfter:6 });
+  foot(s);
+  WR_SECS.forEach(([k,n,sub])=>{ const L = r.cards[k]||[]; for (let i=0;i<L.length;i+=2) {
+    s = P.addSlide(); s.addShape(P.ShapeType.rect, { x:0, y:0, w:0.18, h:7.5, fill:{ color:SC[k] } });
+    s.addText([{ text:n, options:{ bold:true, color:SC[k], fontSize:24 } },{ text:"   "+sub+(L.length>2?"  ("+(i/2+1)+"/"+Math.ceil(L.length/2)+")":""), options:{ color:MUTED, fontSize:13 } }], { x:0.5, y:0.3, w:12.3, h:0.6, fontFace:F });
+    L.slice(i,i+2).forEach((c,j)=>{ const y = 1.05 + j*3.0;
+      s.addShape(P.ShapeType.roundRect, { x:0.5, y, w:12.3, h:2.85, fill:{ color:"FFFFFF" }, line:{ color: c.hl.r?RED:"DDE0D8", width: c.hl.r?1.5:1 }, rectRadius:0.08 });
+      s.addText([{ text:(c.no?c.no+") ":"")+c.title, options:{ bold:true, color: c.hl.r?RED: c.hl.b?BLUE:INK } }].concat(c.hl.r?[{ text:"   이슈", options:{ color:RED, bold:true, fontSize:12 } }]:[], c.hl.b?[{ text:"   중점", options:{ color:BLUE, bold:true, fontSize:12 } }]:[]),
+        { x:0.7, y:y+0.08, w:11.9, h:0.45, fontFace:F, fontSize:16 });
+      [["전주 실적", c.prev, 0.7, "ECEEE9"],["금주 계획", c.cur, 6.75, "EEF4F0"]].forEach(([h,it,x,bg])=>{
+        s.addShape(P.ShapeType.roundRect, { x, y:y+0.55, w:5.85, h:2.18, fill:{ color:bg }, line:{ color:bg }, rectRadius:0.06 });
+        s.addText(h, { x:x+0.12, y:y+0.6, w:3, h:0.3, fontFace:F, fontSize:10.5, bold:true, color:MUTED });
+        const vis = it ? it.lines.reduce((n,l)=>n+Math.max(1,Math.ceil([...l.t].length/52)),0) : 1;
+        const fs = Math.max(7.5, Math.min(12, Math.floor(1.8*72/(vis*1.32)*2)/2));
+        s.addText(runsOf(it), { x:x+0.12, y:y+0.88, w:5.6, h:1.82, fontFace:F, fontSize:fs, valign:"top", fit:"shrink", lineSpacingMultiple:1.05 }); }); });
+    foot(s); } });
+  const boxes = [["부서간 공유사항", r.share],["부서간 협조사항", r.coop],["경영진 결정사항", r.dec]].filter(([,x])=>x && x.length);
+  if (boxes.length) { s = P.addSlide(); s.addText("부서간 공유·협조 / 경영진 결정", { x:0.5, y:0.35, w:12, h:0.6, fontFace:F, fontSize:24, bold:true, color:INK });
+    boxes.forEach(([h,list],i)=>{ const x = 0.5 + i*4.15;
+      s.addShape(P.ShapeType.roundRect, { x, y:1.2, w:3.95, h:5.6, fill:{ color:"FFFFFF" }, line:{ color:"DDE0D8" }, rectRadius:0.08 });
+      s.addText(h, { x:x+0.15, y:1.3, w:3.6, h:0.45, fontFace:F, fontSize:15, bold:true, color:GREEN });
+      s.addText(list.map((x,j)=>({ text:(j?"\n\n":"")+(wrTx(x.dept)?"["+wrTx(x.dept).trim()+"] ":"")+wrTx(x.text), options:{ color:INK } })), { x:x+0.15, y:1.8, w:3.65, h:4.9, fontFace:F, fontSize:12, valign:"top", fit:"shrink" }); });
+    foot(s); }
+  await P.writeFile({ fileName: title + ".pptx" });
 }
 
 /* ---------- boot ---------- */
