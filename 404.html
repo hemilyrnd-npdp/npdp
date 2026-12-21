@@ -720,6 +720,76 @@ mark.rm-hl{background:#ffe58a;color:#1d2420;border-radius:3px;padding:0 1px}
 .rm-dl dd{margin:0;white-space:pre-wrap;word-break:keep-all}
 .rm-note{background:var(--sunk);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
 @media (max-width:760px){.rm{padding:10px 12px 32px}.rm-list{grid-template-columns:1fr}.rm-count{margin-left:0;width:100%}.appsw{margin-left:6px}.appsw a{padding:4px 9px}}
+/* 거래처 */
+.ct{flex:1;min-height:0;display:flex;flex-direction:column;box-sizing:border-box;width:100%;padding:16px max(20px,calc((100% - 1560px) / 2)) 0;font-family:var(--f-ui);overflow:hidden}
+.ct-top{flex:none}
+.ct-cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.ct-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.ct-chip i{width:9px;height:9px;border-radius:50%;background:var(--cc,var(--faint))}
+.ct-chip .num{color:var(--muted);font-weight:500;font-size:12.5px}
+.ct-chip.on{background:var(--cc,var(--accent));border-color:var(--cc,var(--accent));color:#fff}
+.ct-chip.on i{background:#fff}.ct-chip.on .num{color:rgba(255,255,255,.85)}
+.c0{--cc:var(--c0)}.c1{--cc:var(--c1)}.c2{--cc:var(--c2)}.c3{--cc:var(--c3)}.c4{--cc:var(--c4)}.c5{--cc:var(--c5)}.c6{--cc:var(--c6)}
+.ct-tg{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.ct-body{flex:1;min-height:0;display:grid;grid-template-columns:44px minmax(320px,1fr) minmax(380px,1.15fr);gap:14px;padding-bottom:14px}
+.ct-rail{display:flex;flex-direction:column;gap:2px;overflow:auto;padding:2px 0}
+.ct-rail button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:4px 0;border-radius:7px;cursor:pointer}
+.ct-rail button:hover:not(:disabled){background:var(--sunk);color:var(--fg)}
+.ct-rail button.on{background:var(--accent);color:var(--accent-fg)}
+.ct-rail button:disabled{opacity:.3;cursor:default}
+.ct-list{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:2px 4px 24px 2px}
+.ct-row{display:flex;gap:0;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0;cursor:pointer;overflow:hidden;flex:none}
+.ct-row:hover,.ct-row:focus-visible{border-color:var(--accent);outline:0}
+.ct-row.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.ct-bar{flex:none;width:5px;background:var(--cc)}
+.ct-rb{flex:1;min-width:0;padding:10px 14px}
+.ct-l1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ct-co{font-weight:700;font-size:15.5px;line-height:1.35;word-break:keep-all;margin-right:2px}
+.ct-cat{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;color:var(--cc);background:color-mix(in srgb,var(--cc) 13%,transparent);white-space:nowrap}
+.ct-reg{font-size:11.5px;padding:1px 7px;border-radius:6px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.ct-met{margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:700;white-space:nowrap}
+.ct-l2{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:5px;font-size:13px;color:var(--muted)}
+.ct-pp{white-space:nowrap}.ct-pp.ret{text-decoration:line-through;opacity:.6}
+.ct-more{color:var(--faint);font-size:12.5px}
+.ct-snip{margin-top:5px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.ct-detail{overflow:auto;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px 28px;box-shadow:var(--shadow)}
+.ct-empty{color:var(--muted);text-align:center;padding:60px 20px;line-height:1.7}.ct-empty .ct-big{font-size:38px;margin-bottom:8px}.ct-empty p{font-size:13px}
+.ct-dh{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:4px}
+.ct-dh h3{margin:8px 0 2px;font-size:22px;line-height:1.3;word-break:keep-all;letter-spacing:-.01em}
+.ct-dh .ct-cat,.ct-dh .ct-reg{font-size:12px;margin-right:5px}
+.ct-dsub{color:var(--muted);font-size:13px}
+.ct-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ct-sec{padding:14px 0 4px}
+.ct-sec h4{margin:0 0 9px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.ct-pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.ct-pc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.ct-pc.ret{opacity:.55}
+.ct-pn{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px;margin-bottom:5px;word-break:keep-all}
+.ct-rt{font-size:11px;padding:0 6px;border-radius:5px;background:var(--sunk);color:var(--muted);font-weight:600}
+.ct-src{margin-left:auto;font-size:11px;color:var(--faint);text-decoration:none;font-weight:500}
+.ct-src:hover{color:var(--accent)}
+.ct-f,.ct-addr{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.55;padding:1px 0}
+.ct-fl{flex:none;width:44px;color:var(--faint);font-size:12px}
+.ct-fv{flex:1;min-width:0;word-break:break-all;white-space:pre-wrap}
+.ct-fv a{color:var(--fg);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+.ct-fv a:hover{color:var(--accent);border-color:var(--accent)}
+.ct-copy{flex:none;border:0;background:transparent;color:var(--faint);cursor:pointer;font-size:13px;padding:0 3px;border-radius:5px}
+.ct-copy:hover{color:var(--accent);background:var(--accent-soft)}
+.ct-addr .ct-fv{word-break:keep-all}
+.ct-map{flex:none;font-size:12px;color:var(--accent);text-decoration:none;font-weight:600}
+.ct-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--accent-soft)}
+.ct-tl li{position:relative;padding:3px 0 9px 8px;font-size:13.5px;line-height:1.55}
+.ct-tl li::before{content:"";position:absolute;left:-20px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.ct-td{display:block;font-size:12px;font-weight:700;color:var(--accent)}
+.ct-tt{white-space:pre-wrap;word-break:keep-all}
+.ct-who{color:var(--faint);font-size:12px}
+.ct-tags{display:grid;grid-template-columns:104px 1fr;gap:6px 12px;margin:0;font-size:13.5px;line-height:1.55}
+.ct-tags dt{color:var(--muted);font-weight:600}
+.ct-tags dd{margin:0;white-space:pre-wrap;word-break:keep-all}
+.ct-etc{margin:0 0 6px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:keep-all}
+.ct-drawer .ct-dh{padding-top:4px}
+@media (max-width:1099px){.ct{overflow:auto}.ct-body{display:block}.ct-rail{flex-direction:row;flex-wrap:wrap;gap:2px;margin:2px 0 8px}.ct-rail button{padding:3px 7px}.ct-detail{display:none}.ct-list{overflow:visible}}
+@media (max-width:760px){.ct{padding:10px 12px 24px}.ct-pcs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1013,8 +1083,8 @@ const inflight = {}, dirty = {};
 
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
-  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", product: id => BASE+"p/"+encodeURIComponent(id) };
+  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -1024,6 +1094,7 @@ function routeKey(){
   const m = rest.match(/^p\/([^/]+)\/?$/); if (m) return {view:"product", pid:decodeURIComponent(m[1])};
   if (/^archive\/?$/.test(rest)) return {view:"home", tab:"done"};
   if (/^rm\/?$/.test(rest)) return {view:"rm"};
+  if (/^ct\/?$/.test(rest)) return {view:"ct"};
   { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
 }
@@ -1311,6 +1382,9 @@ function renderTop(r){
     wireAcct(top);
   } else if (r.view==="rm") {
     top.innerHTML = '<div class="brand"><h1>원료 DB</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("rm")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
+    wireAcct(top);
+  } else if (r.view==="ct") {
+    top.innerHTML = '<div class="brand"><h1>거래처</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("ct")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
     wireAcct(top);
   } else if (r.view==="guide") {
     top.innerHTML = '<nav class="crumb"><a href="'+URLP.home+'" class="btn ghost">← 전체 제품</a><span class="sep">/</span><b>가이드</b></nav><div class="spacer"></div>'+ro+acctHtml();
@@ -2776,7 +2850,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="rm") renderRm(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
@@ -2809,7 +2883,7 @@ const RM_ERR = { setup:"원료 DB 연결을 준비하고 있습니다. 중계 �
   no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요." };
 
 function appSwitch(cur){
-  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a></nav>';
+  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a><a href="'+URLP.ct+'"'+(cur==="ct"?' aria-current="page"':'')+'>거래처</a></nav>';
 }
 function rmPrep(headers, rows){
   const H = headers.map(h=>String(h||"").trim());
@@ -2939,6 +3013,265 @@ function rmOpen(o){
 function renderRm(){
   rmDraw(); rmLoad(false);
   if (!RM.tick) RM.tick = setInterval(()=>{ if (routeKey().view==="rm" && document.visibilityState==="visible") rmLoad(true); }, 5*60e3);
+}
+/* ---------- 거래처 (BASE+"ct") ----------
+   구글 시트 「(주)해밀리 상품화본부 업무용 계정 및 연락처정보」의 '거래처 전체(명함DB)' 탭을 원료 DB와 같은 중계 웹 앱으로 읽는다(action "contacts").
+   중계 웹 앱이 멤버 로그인을 확인하고, 비밀번호 값은 가려서 보낸다. 시트는 읽기만 한다. 업체 단위로 묶어 보여 준다. */
+const CT_SHEET = "https://docs.google.com/spreadsheets/d/1MRlviAOAA-uVEdkDz0KwZFXHTleYHBOYPSicvNw3ZVA/edit";
+const CT = { list:null, groups:null, at:0, gid:245035912, loading:false, err:null, q:"", scope:"all", cat:"", region:"", ini:"", sort:"name",
+  retired:false, met:false, shown:120, sel:null, tick:null, view:null };
+const CT_CATS = [["원료","c0"],["제조","c1"],["부자재","c3"],["유통","c4"],["브랜드","c2"],["기타","c6"],["자사","c5"]];
+const CT_SCOPES = [["all","전체"],["co","업체명"],["person","담당자"],["contact","전화·메일"],["addr","주소·지역"],["memo","만남·메모"]];
+const CT_SORTS = [["name","업체명 가나다순"],["met","최근 만남순"],["size","담당자 많은 순"]];
+const CT_INI = ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ","A","#"];
+const CT_REG = [[/서울/,"서울"],[/인천/,"인천"],[/경기/,"경기"],[/부산/,"부산"],[/대구/,"대구"],[/광주광역|광주시\s*[가-힣]+구|광주\s*(?:광역시|[가-힣]+구)/,"광주"],[/대전/,"대전"],[/울산/,"울산"],[/세종/,"세종"],
+  [/강원/,"강원"],[/충청북|충북/,"충북"],[/충청남|충남/,"충남"],[/전라북|전북/,"전북"],[/전라남|전남/,"전남"],[/경상북|경북/,"경북"],[/경상남|경남/,"경남"],[/제주/,"제주"],
+  [/[가-힣]+(?:시|군)\s+[가-힣]+(?:읍|면|동)/,""],[/\b(?:USA|U\.S\.A|Japan|China|Taiwan|Germany|France|Italy|Spain|India|Canada|Australia|Netherlands|UK|Singapore|Vietnam|Thailand|Malaysia|Indonesia|Korea)\b|日本|中国|台灣|台湾|東京|大阪|上海|北京/i,"해외"]];
+const CT_ERR = { not_member:"거래처를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
+  bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.",
+  old_relay:"거래처 연결을 준비하고 있습니다. 중계 웹 앱이 새 판으로 배포되면 이 화면에 바로 거래처가 나타납니다." };
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const ctCho = s => { let o=""; for (const ch of String(s||"")) { const c=ch.charCodeAt(0)-0xAC00; o += (c>=0 && c<11172) ? CHO[Math.floor(c/588)] : ch.toLowerCase(); } return o; };
+const ctBare = s => String(s||"").replace(/㈜|\(주\)|\(유\)|주식회사|유한회사|농업회사법인|재단법인|사단법인|\(재\)|\(사\)/g,"").replace(/\s+/g," ").trim();
+const ctKey = s => ctBare(s).toLowerCase().replace(/[\s·.,\-_/()]/g,"");
+const ctDigits = s => String(s||"").replace(/\D/g,"");
+function ctIni(s){
+  const ch = ctBare(s).replace(/^[\s"'“‘\[(]+/,"").charAt(0); if (!ch) return "#";
+  const c = ch.charCodeAt(0)-0xAC00;
+  if (c>=0 && c<11172) { const i = CHO[Math.floor(c/588)]; return ({"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"})[i] || i; }
+  return /[a-z]/i.test(ch) ? "A" : "#";
+}
+function ctRegion(a){ for (const [re, nm] of CT_REG) if (re.test(a)) return nm; return ""; }
+function ctMemo(m){
+  const out = { dates:[], tags:[], etc:[] }; let last = null;
+  String(m||"").split(/\n/).forEach(raw=>{
+    const l = raw.trim(); if (!l) return;
+    let mm = l.match(/^(20\d{2})[.\-/]?(\d{2})[.\-/]?(\d{2})\s*(?:[月火水木金土日](?:曜日?)?)?\s*(.*)$/);
+    if (mm && +mm[2]>=1 && +mm[2]<=12 && +mm[3]>=1 && +mm[3]<=31) { last = { d:mm[1]+"-"+mm[2]+"-"+mm[3], t:mm[4] }; out.dates.push(last); return; }
+    mm = l.match(/^\[([^\]]{1,24})\]\s*(.*)$/);
+    if (mm) { last = { k:mm[1], t:mm[2] }; out.tags.push(last); return; }
+    if (last) last.t += (last.t ? "\n" : "") + l; else out.etc.push(l);
+  });
+  return out;
+}
+function ctPrep(headers, rows){
+  const H = headers.map(h=>String(h||"").trim()), ix = n => H.indexOf(n);
+  const I = { cat:ix("구분"), co:ix("업체명"), nm:ix("성함"), hp:ix("핸드폰"), tel:ix("사무실 전화"), fax:ix("사무실 팩스"), em:ix("이메일"), ad:ix("주소"), fac:ix("공장"), web:ix("Homepage"), memo:ix("비고") };
+  const g = k => r => String(I[k]>=0 ? (r[I[k]+1] ?? "") : "").trim();
+  const G = {}; Object.keys(I).forEach(k=>G[k]=g(k));
+  const people = rows.map(r=>{
+    const p = { row:r[0], cat:G.cat(r), co:G.co(r)||"(업체명 없음)", nm:G.nm(r), hp:G.hp(r), tel:G.tel(r), fax:G.fax(r), em:G.em(r), ad:G.ad(r), fac:G.fac(r), web:G.web(r), memo:G.memo(r) };
+    p.retired = /퇴사|퇴직/.test(p.nm); p.m = ctMemo(p.memo);
+    p.last = p.m.dates.reduce((a,d)=>d.d>a?d.d:a,"");
+    p.s = { co:(p.co+" "+p.web).toLowerCase(), person:p.nm.toLowerCase(), contact:(p.em+" "+p.hp+" "+p.tel+" "+p.fax).toLowerCase(),
+      addr:(p.ad+" "+p.fac).toLowerCase(), memo:p.memo.toLowerCase() };
+    p.s.all = Object.values(p.s).join(" \u0001 ")+" \u0001 "+p.cat.toLowerCase();
+    p.dg = ctDigits(p.hp+" "+p.tel+" "+p.fax); p.cho = { co:ctCho(ctBare(p.co)), person:ctCho(p.nm) };
+    return p; });
+  const map = new Map();
+  people.forEach(p=>{ const k = ctKey(p.co) || "#"+p.row; if (!map.has(k)) map.set(k, { key:k, people:[] }); map.get(k).people.push(p); });
+  const groups = [...map.values()].map(gr=>{
+    const P = gr.people, most = f => { const c={}; P.forEach(p=>{ const v=f(p); if (v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""; };
+    gr.co = most(p=>p.co); gr.cat = most(p=>p.cat) || "기타"; gr.web = most(p=>p.web);
+    gr.region = most(p=>ctRegion(p.ad)) || most(p=>ctRegion(p.fac));
+    gr.last = P.reduce((a,p)=>p.last>a?p.last:a,""); gr.ini = ctIni(gr.co); gr.sortName = ctBare(gr.co);
+    gr.active = P.filter(p=>!p.retired).length; gr.rowMin = Math.min(...P.map(p=>p.row));
+    return gr; });
+  return [people, groups];
+}
+async function ctLoad(force){
+  if (typeof RM_RELAY === "undefined" || !RM_RELAY) { CT.err = "old_relay"; ctDraw(); return; }
+  if (CT.loading) return;
+  if (CT.groups && !force && Date.now()-CT.at < 2*60e3) return;
+  CT.loading = true; ctStatus();
+  try {
+    const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
+    const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ idToken:tok, action:"contacts" }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "server_error");
+    if (j.kind !== "contacts") throw new Error("old_relay");
+    [CT.list, CT.groups] = ctPrep(j.headers||[], j.rows||[]); CT.gid = j.gid || CT.gid; CT.at = Date.now(); CT.err = null;
+    if (CT.sel && !CT.groups.some(g=>g.key===CT.sel)) CT.sel = null;
+  } catch(e) { CT.err = String(e && e.message || e); }
+  CT.loading = false;
+  if (routeKey().view==="ct") ctDraw();
+}
+function ctStatus(){
+  const m = document.getElementById("ct-meta"); if (!m) return;
+  m.textContent = CT.loading ? "거래처를 불러오는 중…" : CT.groups ? ("시트 기준 "+new Date(CT.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 불러옴 · 2분마다 자동 갱신") : "";
+}
+function ctTokens(){
+  return CT.q.toLowerCase().split(/\s+/).filter(Boolean).map(t=>({ t, cho:/^[ㄱ-ㅎ]+$/.test(t), dig:/^[\d\-]{3,}$/.test(t) ? ctDigits(t) : "" }));
+}
+function ctMatch(p, tk){
+  const sc = CT.scope;
+  if (tk.dig && (sc==="all"||sc==="contact") && p.dg.includes(tk.dig)) return true;
+  if (tk.cho) { if ((sc==="all"||sc==="co") && p.cho.co.includes(tk.t)) return true; if ((sc==="all"||sc==="person") && p.cho.person.includes(tk.t)) return true; }
+  return (p.s[sc]||p.s.all).includes(tk.t);
+}
+function ctFiltered(){
+  const toks = ctTokens(), out = [];
+  CT.groups.forEach(g=>{
+    if (CT.cat && g.cat !== CT.cat) return;
+    if (CT.region && g.region !== CT.region) return;
+    if (CT.ini && g.ini !== CT.ini) return;
+    if (CT.met && !g.last) return;
+    let P = CT.retired ? g.people : g.people.filter(p=>!p.retired);
+    if (!P.length) return;
+    let hit = P;
+    if (toks.length) {
+      const coHit = toks.every(tk=>P.some(p=>ctMatch(p,tk)));  /* 여러 낱말이 서로 다른 담당자에 걸쳐도 같은 업체면 찾음 */
+      if (!coHit) return;
+      hit = P.filter(p=>toks.some(tk=>ctMatch(p,tk)));
+    }
+    let rank = 0;
+    if (toks.length) { const nm = toks.every(tk=>tk.cho ? ctCho(g.sortName).includes(tk.t) : g.co.toLowerCase().includes(tk.t));
+      rank = nm ? (ctBare(g.co).toLowerCase().startsWith(toks[0].t) ? 0 : 1) : hit.some(p=>toks.every(tk=>p.s.person.includes(tk.t) || (tk.cho && p.cho.person.includes(tk.t)))) ? 2 : 3; }
+    out.push({ g, P, hit, rank });
+  });
+  const ko = (a,b)=>a.localeCompare(b,"ko");
+  const by = { name:(a,b)=>a.rank-b.rank || ko(a.g.sortName,b.g.sortName), met:(a,b)=>(b.g.last||"").localeCompare(a.g.last||"") || ko(a.g.sortName,b.g.sortName),
+    size:(a,b)=>b.P.length-a.P.length || ko(a.g.sortName,b.g.sortName) };
+  return [out.sort(by[CT.sort]||by.name), toks];
+}
+function ctHl(text, toks){
+  let h = esc(text); if (!toks.length || !text) return h;
+  toks.filter(t=>!t.cho && !t.dig).forEach(({t})=>{ const re = new RegExp("("+esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"); h = h.replace(re,'<mark class="rm-hl">$1</mark>'); });
+  return h;
+}
+const ctCatCls = c => (CT_CATS.find(x=>x[0]===c)||["","c6"])[1];
+const ctDate = d => d ? d.replace(/-/g,".") : "";
+function ctAgo(d){
+  if (!d) return ""; const days = Math.floor((Date.now()-Date.parse(d))/864e5);
+  return days<1 ? "오늘" : days<31 ? days+"일 전" : days<365 ? Math.floor(days/30)+"개월 전" : Math.floor(days/365)+"년 전";
+}
+function ctRow(x, i, toks){
+  const g = x.g, cls = ctCatCls(g.cat), sel = CT.sel===g.key;
+  const names = x.hit.slice(0,4).map(p=>'<span class="ct-pp'+(p.retired?" ret":"")+'">'+ctHl(p.nm||"(이름 없음)",toks)+'</span>').join("");
+  const more = x.P.length > Math.min(4, x.hit.length) ? '<span class="ct-more">'+(x.hit.length<x.P.length && toks.length ? "외 "+(x.P.length-Math.min(4,x.hit.length))+"명" : "+"+(x.P.length-4)+"명")+'</span>' : "";
+  let snip = "";
+  if (toks.length && (CT.scope==="memo" || CT.scope==="all")) {
+    const t = toks.find(t=>!t.cho && !t.dig); const p = t && x.hit.find(p=>p.memo.toLowerCase().includes(t.t));
+    if (p) { const s = p.memo.replace(/\s+/g," "), k = s.toLowerCase().indexOf(t.t); snip = '<div class="ct-snip">'+ctHl((k>30?"…":"")+s.slice(Math.max(0,k-30), k+70)+(s.length>k+70?"…":""), toks)+'</div>'; }
+  }
+  return '<button type="button" class="ct-row'+(sel?" on":"")+'" data-i="'+i+'" aria-pressed="'+sel+'"><span class="ct-bar '+cls+'"></span><div class="ct-rb">'+
+    '<div class="ct-l1"><span class="ct-co">'+ctHl(g.co,toks)+'</span><span class="ct-cat '+cls+'">'+esc(g.cat)+'</span>'+(g.region?'<span class="ct-reg">'+esc(g.region)+'</span>':"")+
+    (g.last?'<span class="ct-met" title="최근 만남 '+ctDate(g.last)+'">'+ctAgo(g.last)+'</span>':"")+'</div>'+
+    '<div class="ct-l2">'+names+more+'</div>'+snip+'</div></button>';
+}
+function ctLink(kind, v){
+  if (!v) return "";
+  if (kind==="tel") return v.split(/\n|,|\s{2,}|\//).map(s=>s.trim()).filter(Boolean).map(s=>{ const d = s.replace(/^[^\d+]*:/,"").replace(/[^\d+]/g,""); return d.length>=7 ? '<a href="tel:'+esc(d)+'">'+esc(s)+'</a>' : esc(s); }).join("<br>");
+  if (kind==="mail") return v.split(/[\s,;/]+/).filter(s=>s.includes("@")).map(s=>'<a href="mailto:'+esc(s)+'">'+esc(s)+'</a>').join("<br>") || esc(v);
+  return esc(v);
+}
+function ctCopyBtn(v){ return v ? '<button type="button" class="ct-copy" data-copy="'+esc(v)+'" title="복사" aria-label="복사">⧉</button>' : ""; }
+function ctPerson(p){
+  const line = (lab, kind, v, copy) => v ? '<div class="ct-f"><span class="ct-fl">'+lab+'</span><span class="ct-fv">'+ctLink(kind,v)+'</span>'+(copy?ctCopyBtn(v):"")+'</div>' : "";
+  return '<div class="ct-pc'+(p.retired?" ret":"")+'"><div class="ct-pn">'+esc(p.nm||"(이름 없음)")+(p.retired?'<span class="ct-rt">퇴사</span>':"")+
+    '<a class="ct-src" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+p.row+'" target="_blank" rel="noopener" title="시트의 '+p.row+'행 열기">'+p.row+'행</a></div>'+
+    line("휴대폰","tel",p.hp,true)+line("사무실","tel",p.tel,true)+line("팩스","",p.fax,false)+line("메일","mail",p.em,true)+'</div>';
+}
+function ctDetail(g){
+  if (!g) return '<div class="ct-empty"><div class="ct-big">🗂️</div><b>업체를 고르면 담당자·연락처·만남 기록이 여기에 나옵니다.</b><p>업체명이나 담당자 이름의 초성(예: ㅎㅍ), 전화번호 끝자리, 메일, 지역, 비고 속 원료명으로도 찾을 수 있습니다.</p></div>';
+  const P = g.people.slice().sort((a,b)=>(a.retired-b.retired) || (b.last||"").localeCompare(a.last||""));
+  const addrs = [...new Set(P.map(p=>p.ad).filter(Boolean))], facs = [...new Set(P.map(p=>p.fac).filter(Boolean))];
+  const map = a => '<a class="ct-map" href="https://map.naver.com/p/search/'+encodeURIComponent(a.replace(/^[^:：]{1,8}[:：]/,"").replace(/\(우.*?\)/g,"").split("\n")[0].trim())+'" target="_blank" rel="noopener">지도</a>';
+  const tl = []; P.forEach(p=>p.m.dates.forEach(d=>tl.push({ d:d.d, t:d.t, who:p.nm }))); tl.sort((a,b)=>b.d.localeCompare(a.d));
+  const tags = []; P.forEach(p=>p.m.tags.forEach(t=>tags.push({ k:t.k, t:t.t, who:p.nm })));
+  const etc = []; P.forEach(p=>p.m.etc.forEach(t=>etc.push({ t, who:p.nm })));
+  const web = g.web ? (/^https?:/i.test(g.web) ? g.web : "http://"+g.web.replace(/^\/+/,"")) : "";
+  const wd = d => { const x = new Date(d+"T00:00:00"); return isNaN(x) ? "" : " ("+"일월화수목금토"[x.getDay()]+")"; };
+  return '<div class="ct-dh"><span class="ct-cat '+ctCatCls(g.cat)+'">'+esc(g.cat)+'</span>'+(g.region?'<span class="ct-reg">'+esc(g.region)+'</span>':"")+
+    '<h3>'+esc(g.co)+'</h3><div class="ct-dsub">담당자 '+g.active+'명'+(g.people.length>g.active?" · 퇴사 "+(g.people.length-g.active)+"명":"")+(g.last?" · 최근 만남 "+ctDate(g.last)+" ("+ctAgo(g.last)+")":"")+'</div>'+
+    '<div class="ct-acts">'+(web?'<a class="btn" href="'+esc(web)+'" target="_blank" rel="noopener">홈페이지</a>':"")+
+    '<a class="btn" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+g.rowMin+'" target="_blank" rel="noopener">시트에서 보기</a></div></div>'+
+    '<section class="ct-sec"><h4>담당자</h4><div class="ct-pcs">'+P.map(ctPerson).join("")+'</div></section>'+
+    ((addrs.length||facs.length) ? '<section class="ct-sec"><h4>주소</h4>'+addrs.map(a=>'<div class="ct-addr"><span class="ct-fl">사무실</span><span class="ct-fv">'+esc(a)+'</span>'+map(a)+ctCopyBtn(a)+'</div>').join("")+
+      facs.map(a=>'<div class="ct-addr"><span class="ct-fl">공장</span><span class="ct-fv">'+esc(a)+'</span>'+map(a)+ctCopyBtn(a)+'</div>').join("")+'</section>' : "")+
+    (tl.length ? '<section class="ct-sec"><h4>만남 기록</h4><ol class="ct-tl">'+tl.map(x=>'<li><span class="ct-td">'+ctDate(x.d)+wd(x.d)+'</span><span class="ct-tt">'+esc(x.t||"(내용 없음)")+(P.length>1&&x.who?'<span class="ct-who"> · '+esc(x.who)+'</span>':"")+'</span></li>').join("")+'</ol></section>' : "")+
+    (tags.length ? '<section class="ct-sec"><h4>업체 정보</h4><dl class="ct-tags">'+tags.map(x=>'<dt>'+esc(x.k)+'</dt><dd>'+esc(x.t)+'</dd>').join("")+'</dl></section>' : "")+
+    (etc.length ? '<section class="ct-sec"><h4>메모</h4>'+etc.map(x=>'<p class="ct-etc">'+esc(x.t)+(P.length>1&&x.who?'<span class="ct-who"> · '+esc(x.who)+'</span>':"")+'</p>').join("")+'</section>' : "");
+}
+function ctDrawList(){
+  const box = document.getElementById("ct-list"); if (!box) return;
+  if (!CT.groups) {
+    box.innerHTML = '<div class="rm-note">'+(CT.err ? esc(CT_ERR[CT.err] || ("거래처를 불러오지 못했습니다 ("+CT.err+"). 잠시 후 [새로 고침]을 눌러 주세요.")) : "거래처를 불러오는 중입니다…")+'</div>';
+    document.getElementById("ct-detail").innerHTML = ctDetail(null); return; }
+  const [L, toks] = ctFiltered(); CT.view = L;
+  const np = L.reduce((a,x)=>a+x.P.length,0);
+  document.getElementById("ct-count").innerHTML = '업체 <b class="num">'+L.length.toLocaleString("ko-KR")+'</b>곳 · 담당자 <b class="num">'+np.toLocaleString("ko-KR")+'</b>명';
+  box.innerHTML = L.length ? L.slice(0, CT.shown).map((x,i)=>ctRow(x,i,toks)).join("")+
+    (L.length > CT.shown ? '<button class="btn rm-more" id="ct-more" type="button">'+Math.min(120, L.length-CT.shown)+'곳 더 보기 (남은 '+(L.length-CT.shown).toLocaleString("ko-KR")+'곳)</button>' : "")
+    : '<div class="empty"><h3>조건에 맞는 거래처가 없습니다</h3><p>검색어를 줄이거나, 구분·지역·초성 조건을 풀어 보세요.</p></div>';
+  if (!CT.sel && L.length && !COARSE_CT()) CT.sel = L[0].g.key;
+  const g = CT.groups.find(g=>g.key===CT.sel);
+  document.getElementById("ct-detail").innerHTML = ctDetail(g);
+}
+const COARSE_CT = () => window.matchMedia("(max-width:1099px)").matches;
+function ctChips(){
+  const cnt = {}; CT.groups.forEach(g=>{ cnt[g.cat]=(cnt[g.cat]||0)+1; });
+  const cats = CT_CATS.filter(([c])=>cnt[c]).concat(Object.keys(cnt).filter(c=>!CT_CATS.some(x=>x[0]===c)).map(c=>[c,"c6"]));
+  return '<button class="ct-chip'+(!CT.cat?" on":"")+'" data-cat="" type="button">전체 <span class="num">'+CT.groups.length.toLocaleString("ko-KR")+'</span></button>'+
+    cats.map(([c,cls])=>'<button class="ct-chip '+cls+(CT.cat===c?" on":"")+'" data-cat="'+esc(c)+'" type="button"><i></i>'+esc(c)+' <span class="num">'+cnt[c].toLocaleString("ko-KR")+'</span></button>').join("");
+}
+function ctRegionSel(){
+  const cnt = {}; CT.groups.forEach(g=>{ if (g.region) cnt[g.region]=(cnt[g.region]||0)+1; });
+  return '<select id="ct-region" aria-label="지역"'+(CT.region?' class="on"':'')+'><option value="">지역 전체</option>'+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(r=>'<option value="'+esc(r)+'"'+(CT.region===r?" selected":"")+'>'+esc(r)+' ('+cnt[r]+')</option>').join("")+'</select>';
+}
+function ctDraw(){
+  const main = document.getElementById("main"); if (!main) return;
+  if (!document.getElementById("ct-root")) {
+    main.innerHTML = '<div class="ct" id="ct-root"><div class="ct-top"><div class="rm-head"><h2>거래처</h2><span class="rm-meta" id="ct-meta"></span><span class="spacer"></span>'+
+      '<button class="btn" id="ct-reload" type="button">↻ 새로 고침</button><a class="btn" href="'+CT_SHEET+'#gid='+CT.gid+'" target="_blank" rel="noopener">구글 시트 열기</a></div>'+
+      '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="ct-q" type="search" autocomplete="off" placeholder="업체·담당자·초성(ㅎㅍ)·전화 끝자리·메일·지역·원료명으로 검색  ( / 키로 바로 입력 )" aria-label="거래처 검색"></label>'+
+      '<div class="rm-scope" role="group" aria-label="검색 범위">'+CT_SCOPES.map(([k,n])=>'<button class="chip" type="button" data-scope="'+k+'" aria-pressed="'+(CT.scope===k)+'">'+n+'</button>').join("")+'</div>'+
+      '<div class="ct-cats" id="ct-cats" role="group" aria-label="구분"></div><div class="rm-filters" id="ct-filters"></div></div>'+
+      '<div class="ct-body"><nav class="ct-rail" id="ct-rail" aria-label="초성 바로 가기"></nav><div class="ct-list" id="ct-list"></div><aside class="ct-detail" id="ct-detail" aria-live="polite"></aside></div></div>';
+    const root = main.querySelector("#ct-root"), q = root.querySelector("#ct-q");
+    q.value = CT.q; let t;
+    q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ CT.q = q.value; CT.shown = 120; CT.sel = null; ctDrawList(); }, 140); });
+    q.addEventListener("keydown", e=>{ if (e.key==="Escape") { q.value=""; CT.q=""; ctDrawList(); } if (e.key==="Enter" && CT.view && CT.view[0]) { ctPick(CT.view[0].g); } });
+    root.querySelector("#ct-reload").addEventListener("click", ()=>ctLoad(true));
+    root.addEventListener("click", e=>{
+      const cp = e.target.closest("[data-copy]"); if (cp) { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy).then(()=>{ cp.textContent="✓"; setTimeout(()=>cp.textContent="⧉",1200); }); return; }
+      const sc = e.target.closest("[data-scope]"); if (sc) { CT.scope = sc.dataset.scope; root.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed", String(b===sc))); CT.shown=120; ctDrawList(); return; }
+      const ca = e.target.closest("[data-cat]"); if (ca) { CT.cat = ca.dataset.cat; CT.shown=120; CT.sel=null; ctDraw(); return; }
+      const ini = e.target.closest("[data-ini]"); if (ini) { CT.ini = CT.ini===ini.dataset.ini ? "" : ini.dataset.ini; CT.shown=120; CT.sel=null; ctDraw(); return; }
+      if (e.target.closest("#ct-more")) { CT.shown += 120; ctDrawList(); return; }
+      if (e.target.closest("#ct-clear")) { Object.assign(CT, { q:"", cat:"", region:"", ini:"", met:false, retired:false, shown:120, sel:null }); q.value=""; ctDraw(); return; }
+      const r = e.target.closest(".ct-row"); if (r && CT.view) ctPick(CT.view[+r.dataset.i].g); });
+    root.addEventListener("change", e=>{
+      if (e.target.id==="ct-region") { CT.region = e.target.value; CT.shown=120; CT.sel=null; ctDraw(); }
+      else if (e.target.id==="ct-sort") { CT.sort = e.target.value; ctDraw(); }
+      else if (e.target.id==="ct-ret") { CT.retired = e.target.checked; ctDrawList(); }
+      else if (e.target.id==="ct-met") { CT.met = e.target.checked; CT.sel=null; ctDrawList(); } });
+    if (!window.__ctKey) { window.__ctKey = true; document.addEventListener("keydown", e=>{
+      if (e.key==="/" && routeKey().view==="ct" && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) { e.preventDefault(); document.getElementById("ct-q")?.focus(); } }); }
+  }
+  document.getElementById("ct-cats").innerHTML = CT.groups ? ctChips() : "";
+  document.getElementById("ct-filters").innerHTML = CT.groups ? ctRegionSel()+
+    '<select id="ct-sort" aria-label="정렬">'+CT_SORTS.map(([k,n])=>'<option value="'+k+'"'+(CT.sort===k?" selected":"")+'>'+n+'</option>').join("")+'</select>'+
+    '<label class="ct-tg"><input type="checkbox" id="ct-met"'+(CT.met?" checked":"")+'> 만남 기록 있는 곳만</label><label class="ct-tg"><input type="checkbox" id="ct-ret"'+(CT.retired?" checked":"")+'> 퇴사자 포함</label>'+
+    '<button class="btn ghost" id="ct-clear" type="button">조건 지우기</button><span class="rm-count" id="ct-count"></span>' : "";
+  const has = {}; (CT.groups||[]).forEach(g=>{ if (!CT.cat || g.cat===CT.cat) has[g.ini]=1; });
+  document.getElementById("ct-rail").innerHTML = CT.groups ? CT_INI.map(c=>'<button type="button" data-ini="'+c+'" class="'+(CT.ini===c?"on":"")+'"'+(has[c]?"":" disabled")+' aria-pressed="'+(CT.ini===c)+'">'+(c==="A"?"A–Z":c==="#"?"0–9":c)+'</button>').join("") : "";
+  ctStatus(); ctDrawList();
+}
+function ctPick(g){
+  if (!g) return; CT.sel = g.key;
+  if (COARSE_CT()) { drawer('<div class="ct-drawer">'+ctDetail(g)+'</div><div class="dactions"><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>', d=>{
+      d.addEventListener("click", e=>{ const cp = e.target.closest("[data-copy]"); if (cp && navigator.clipboard) { e.preventDefault(); navigator.clipboard.writeText(cp.dataset.copy).then(()=>{ cp.textContent="✓"; setTimeout(()=>cp.textContent="⧉",1200); }); } }); });
+    return; }
+  document.querySelectorAll(".ct-row").forEach(b=>{ const on = CT.view[+b.dataset.i] && CT.view[+b.dataset.i].g.key===g.key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  const d = document.getElementById("ct-detail"); d.innerHTML = ctDetail(g); d.scrollTop = 0;
+}
+function renderCt(){
+  ctDraw(); ctLoad(false);
+  if (!CT.tick) {
+    CT.tick = setInterval(()=>{ if (routeKey().view==="ct" && document.visibilityState==="visible") ctLoad(true); }, 2*60e3);
+    document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="ct" && document.visibilityState==="visible" && Date.now()-CT.at > 60e3) ctLoad(true); });
+  }
 }
 
 /* ---------- boot ---------- */
