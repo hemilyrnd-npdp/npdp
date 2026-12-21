@@ -794,6 +794,68 @@ mark.rm-hl{background:#ffe58a;color:#1d2420;border-radius:3px;padding:0 1px}
 .ct-hint .linkbtn{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 .ct-pp small{color:var(--faint);font-size:12px}
 .ct-dept{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent)}
+/* 트렌드 트레이서 */
+.tt-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.tt-k{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.tt-k:disabled{cursor:default}
+.tt-k span{font-size:12px;color:var(--muted);font-weight:600}
+.tt-k b{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.tt-k small{font-size:11.5px;color:var(--faint)}
+.tt-k:not(:disabled):hover{border-color:var(--accent)}
+.tt-k.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.tt-k.on span,.tt-k.on small{color:rgba(255,255,255,.85)}
+.tt-tagbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.tt-tag{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid transparent;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);white-space:nowrap}
+button.tt-tag{cursor:pointer}
+.tt-tag .num{font-weight:500;opacity:.75;font-size:11.5px}
+.tt-tag.on{background:var(--cc);color:#fff}
+.tt-tag.sm{font-size:11.5px;padding:1px 8px}
+.tt-body{grid-template-columns:minmax(360px,1fr) minmax(420px,1.1fr)}
+.tt-day{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:10px 2px 2px;flex:none}
+.tt-day b{color:var(--fg);font-size:14px}
+.tt-day span:last-child{margin-left:auto;font-size:12px}
+.tt-today{font-size:11px;font-weight:700;color:var(--accent-fg);background:var(--accent);padding:1px 7px;border-radius:999px}
+.tt-card{display:flex;gap:12px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;flex:none}
+.tt-card:hover,.tt-card:focus-visible{border-color:var(--accent);outline:0}
+.tt-card.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.tt-card.ref .tt-ti{font-weight:600}
+.tt-th,.tt-hero{position:relative;flex:none;overflow:hidden;border-radius:9px;background:var(--sunk)}
+.tt-th{width:96px;height:96px}
+.tt-hero{width:100%;height:190px;margin-bottom:12px;border-radius:12px}
+.tt-th img,.tt-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tt-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px;font-weight:800;color:var(--cc);background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 22%,var(--surface)),color-mix(in srgb,var(--cc) 6%,var(--surface)));word-break:keep-all}
+.tt-hero .tt-ph{font-size:22px}
+.tt-cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.tt-c1{display:flex;align-items:center;gap:7px;min-width:0}
+.tt-g{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12.5px;font-weight:800;color:#fff}
+.tt-s{background:#c8452c}.tt-a{background:#d9822b}.tt-b{background:#3a68b0}
+.tt-rel{display:inline-flex;gap:2px}
+.tt-rel i{width:6px;height:6px;border-radius:50%;background:var(--line-strong)}
+.tt-rel i.on{background:var(--accent)}
+.tt-new{font-size:10.5px;font-weight:800;color:#c8452c;letter-spacing:.03em}
+.tt-org{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-ti{font-weight:700;font-size:14.5px;line-height:1.4;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tt-one{font-size:13px;color:var(--muted);line-height:1.5;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tt-tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tt-more{font-size:11.5px;color:var(--faint)}
+.tt-pub{margin-left:auto;font-size:11.5px;color:var(--faint);white-space:nowrap}
+.tt-dh h3{margin:8px 0 3px;font-size:20px;line-height:1.35;word-break:keep-all;letter-spacing:-.01em}
+.tt-dm{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tt-gl,.tt-rl{font-size:12.5px;color:var(--muted);font-weight:600}
+.tt-note{margin-top:12px;background:var(--sunk);color:var(--muted);border-radius:10px;padding:9px 13px;font-size:13px;line-height:1.5}
+.tt-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.tt-num{background:var(--accent-soft);color:var(--fg);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600;line-height:1.45;word-break:keep-all}
+.tt-sum{margin:0;padding-left:20px;font-size:14px;line-height:1.65}
+.tt-sum li{margin-bottom:6px;word-break:keep-all}
+.ct-sec h4 small{font-weight:500;color:var(--faint);margin-left:6px}
+.tt-imp{position:relative;background:var(--warn-soft);border-radius:10px;padding:12px 14px 6px;font-size:13.5px;line-height:1.6}
+.tt-imp p,.tt-reg p,.tt-link p{margin:0 0 6px;word-break:keep-all}
+.tt-hyp{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--warn);padding:1px 8px;border-radius:999px;margin-bottom:6px}
+.tt-reg{border:1px solid color-mix(in srgb,#c8452c 40%,transparent);background:color-mix(in srgb,#c8452c 7%,var(--surface));border-radius:10px;padding:10px 14px 4px;font-size:13.5px;line-height:1.6}
+.tt-link{border-left:3px solid var(--accent-soft);padding:2px 0 0 12px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.tt-biz{font-size:12px;padding:2px 9px;border-radius:6px;background:var(--sunk);color:var(--muted);font-weight:600}
+@media (max-width:1099px){.tt-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.tt-body{display:block}}
+@media (max-width:760px){.tt-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-th{width:72px;height:72px}}
 </style>
 </head>
 <body>
@@ -1087,8 +1149,8 @@ const inflight = {}, dirty = {};
 
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
-  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", product: id => BASE+"p/"+encodeURIComponent(id) };
+  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|tt|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -1099,6 +1161,7 @@ function routeKey(){
   if (/^archive\/?$/.test(rest)) return {view:"home", tab:"done"};
   if (/^rm\/?$/.test(rest)) return {view:"rm"};
   if (/^ct\/?$/.test(rest)) return {view:"ct"};
+  if (/^tt\/?$/.test(rest)) return {view:"tt"};
   { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
 }
@@ -1389,6 +1452,9 @@ function renderTop(r){
     wireAcct(top);
   } else if (r.view==="ct") {
     top.innerHTML = '<div class="brand"><h1>거래처</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("ct")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
+    wireAcct(top);
+  } else if (r.view==="tt") {
+    top.innerHTML = '<div class="brand"><h1>트렌드 트레이서</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("tt")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
     wireAcct(top);
   } else if (r.view==="guide") {
     top.innerHTML = '<nav class="crumb"><a href="'+URLP.home+'" class="btn ghost">← 전체 제품</a><span class="sep">/</span><b>가이드</b></nav><div class="spacer"></div>'+ro+acctHtml();
@@ -2854,7 +2920,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
@@ -2887,7 +2953,7 @@ const RM_ERR = { setup:"원료 DB 연결을 준비하고 있습니다. 중계 �
   no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요." };
 
 function appSwitch(cur){
-  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a><a href="'+URLP.ct+'"'+(cur==="ct"?' aria-current="page"':'')+'>거래처</a></nav>';
+  return '<nav class="appsw" aria-label="보드 전환"><a href="'+URLP.home+'"'+(cur==="home"?' aria-current="page"':'')+'>일정 보드</a><a href="'+URLP.rm+'"'+(cur==="rm"?' aria-current="page"':'')+'>원료 DB</a><a href="'+URLP.ct+'"'+(cur==="ct"?' aria-current="page"':'')+'>거래처</a><a href="'+URLP.tt+'"'+(cur==="tt"?' aria-current="page"':'')+'>트렌드</a></nav>';
 }
 function rmPrep(headers, rows){
   const H = headers.map(h=>String(h||"").trim());
@@ -3345,6 +3411,192 @@ function renderCt(){
   if (!CT.tick) {
     CT.tick = setInterval(()=>{ if (routeKey().view==="ct" && document.visibilityState==="visible") ctLoad(true); }, 2*60e3);
     document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="ct" && document.visibilityState==="visible" && Date.now()-CT.at > 60e3) ctLoad(true); });
+  }
+}
+/* ---------- 트렌드 트레이서 (BASE+"tt") ----------
+   구글 시트 「트렌드 아카이브 (NPDP 연동용)」 '아카이브' 탭을 같은 중계 웹 앱으로 읽는다(action "trends"). 시트는 읽기만 한다.
+   게시 원칙: S·A 우선, B는 '참고 신호'로 구분 / 시사점은 '가설' 표시 / 규제 메모 함께 노출 / 원문은 링크로만. */
+const TT_SHEET = "https://docs.google.com/spreadsheets/d/1tcExV_7lwHqMgsXywr5otDsobOAtl633dbHMc1baxpw/edit";
+const TT = { list:null, at:0, loading:false, err:null, q:"", grade:"", rel:"", tag:"", biz:"", period:"", sort:"reg", quick:"", shown:60, sel:null, tick:null, view:null };
+const TT_GRADE = { S:["정부·공공","tt-s"], A:["협회·연구기관","tt-a"], B:["업계·유통 · 참고 신호","tt-b"] };
+const TT_TAGC = { "항노화·웰에이징":"c4","수면·스트레스":"c1","혈당·저당":"c3","체중·GLP-1":"c2","단백질·근력":"c6","인지 건강":"c3","호르몬·펨테크":"c2","장 건강":"c0",
+  "가성비":"c6","디지털 헬스":"c1","수출 규제":"c2","포장·친환경":"c0","원료·소재":"c6","정밀영양·맞춤형":"c4","후성유전·시간영양":"c2","면역·회복 영양":"c5","AI 헬스 예측":"c1" };
+const TT_SORTS = [["reg","등록일 최신순"],["pub","발행일 최신순"],["rel","관련도 높은 순"]];
+const TT_QUICK = [["new","최근 3일 신규"],["r5","관련도 5"],["sa","S·A만 (보고·인용용)"],["hbt","HBT 관련"]];
+const TT_ERR = { not_member:"트렌드를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
+  bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.",
+  old_relay:"트렌드 연결을 준비하고 있습니다. 중계 웹 앱이 새 판으로 배포되면 이 화면에 바로 트렌드가 나타납니다." };
+const ttSplit = s => String(s||"").split(/\s*,\s+/).map(x=>x.trim()).filter(Boolean);
+const ttParas = s => String(s||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+const ttNorm = s => (typeof ctNorm === "function" ? ctNorm(s) : String(s||"").toLowerCase().replace(/\s+/g,""));
+function ttPrep(headers, rows){
+  const H = headers.map(h=>String(h||"").trim());
+  const col = n => { const i = H.findIndex(h=>h.startsWith(n)); return i; };
+  const I = { reg:col("등록일"), pub:col("발행일"), grade:col("등급"), rel:col("관련도"), title:col("제목"), org:col("발행기관"), tags:col("트렌드 태그"), biz:col("관련 사업"),
+    nums:col("핵심 수치"), sum:col("3줄 요약"), imp:col("상품화 시사점"), reg2:col("규제 메모"), one:H.findIndex(h=>/한 줄|카톡 한 줄/.test(h)), link:col("연결 메모"), url:col("원문 URL"), img:H.findIndex(h=>/이미지/.test(h)) };
+  const g = (r,k) => String(I[k]>=0 ? (r[I[k]+1] ?? "") : "").trim();
+  return rows.map(r=>{
+    const o = { row:r[0], reg:g(r,"reg"), pub:g(r,"pub"), grade:g(r,"grade").toUpperCase(), rel:parseInt(g(r,"rel"),10)||0, title:g(r,"title"), org:g(r,"org"),
+      tags:ttSplit(g(r,"tags")), biz:ttSplit(g(r,"biz")), nums:g(r,"nums"), sum:g(r,"sum"), imp:g(r,"imp"), regm:g(r,"reg2"), one:g(r,"one"), link:g(r,"link"), url:g(r,"url"), img:g(r,"img") };
+    o.hbt = o.biz.some(b=>/HBT|바이오테크/.test(b));
+    o.s = [o.title,o.org,o.one,o.tags.join(" "),o.biz.join(" "),o.nums,o.sum,o.imp,o.regm].join(" \u0001 ").toLowerCase(); o.n = ttNorm(o.s);
+    return o; });
+}
+async function ttLoad(force){
+  if (typeof RM_RELAY === "undefined" || !RM_RELAY) { TT.err = "old_relay"; ttDraw(); return; }
+  if (TT.loading) return;
+  if (TT.list && !force && Date.now()-TT.at < 10*60e3) return;
+  TT.loading = true; ttStatus();
+  try {
+    const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
+    const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ idToken:tok, action:"trends" }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "server_error");
+    if (j.kind !== "trends") throw new Error("old_relay");
+    TT.list = ttPrep(j.headers||[], j.rows||[]); TT.at = Date.now(); TT.err = null;
+  } catch(e) { TT.err = String(e && e.message || e); }
+  TT.loading = false;
+  if (routeKey().view==="tt") ttDraw();
+}
+function ttStatus(){
+  const m = document.getElementById("tt-meta"); if (!m) return;
+  m.textContent = TT.loading ? "트렌드를 불러오는 중…" : TT.list ? ("시트 기준 "+new Date(TT.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 불러옴 · 평일 아침 7시대 새 자료 · 10분마다 자동 갱신") : "";
+}
+const ttDay = d => { const t = Date.parse(d+"T00:00:00+09:00"); return isNaN(t) ? null : t; };
+const ttToday = () => { const n = new Date(Date.now()+9*36e5); return n.toISOString().slice(0,10); };
+const ttDaysAgo = d => { const t = ttDay(d); return t===null ? 9999 : Math.floor((ttDay(ttToday())-t)/864e5); };
+const ttWd = d => { const t = new Date(d+"T00:00:00"); return isNaN(t) ? "" : "일월화수목금토"[t.getDay()]; };
+const ttMD = d => d ? (+d.slice(5,7))+"월 "+(+d.slice(8,10))+"일" : "";
+function ttFiltered(){
+  const toks = TT.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let L = TT.list.filter(o=>{
+    if (TT.grade && o.grade !== TT.grade) return false;
+    if (TT.rel && String(o.rel) !== TT.rel) return false;
+    if (TT.tag && !o.tags.includes(TT.tag)) return false;
+    if (TT.biz && !o.biz.includes(TT.biz)) return false;
+    if (TT.period && ttDaysAgo(o.reg) > +TT.period) return false;
+    if (TT.quick==="new" && ttDaysAgo(o.reg) > 3) return false;
+    if (TT.quick==="r5" && o.rel < 5) return false;
+    if (TT.quick==="sa" && !/^[SA]$/.test(o.grade)) return false;
+    if (TT.quick==="hbt" && !o.hbt) return false;
+    return toks.every(t=>o.s.includes(t) || o.n.includes(ttNorm(t)));
+  });
+  const by = { reg:(a,b)=>b.reg.localeCompare(a.reg) || b.row-a.row, pub:(a,b)=>b.pub.localeCompare(a.pub) || b.row-a.row, rel:(a,b)=>b.rel-a.rel || "SAB".indexOf(a.grade)-"SAB".indexOf(b.grade) || b.reg.localeCompare(a.reg) };
+  return [L.sort(by[TT.sort]||by.reg), toks];
+}
+function ttHl(text, toks){
+  let h = esc(text); if (!toks.length || !text) return h;
+  toks.forEach(t=>{ const re = new RegExp("("+esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"); h = h.replace(re,'<mark class="rm-hl">$1</mark>'); });
+  return h;
+}
+const ttBadge = g => '<span class="tt-g '+((TT_GRADE[g]||[,"tt-b"])[1])+'" title="'+esc((TT_GRADE[g]||[""])[0])+'">'+esc(g||"–")+'</span>';
+const ttRel = n => '<span class="tt-rel" title="관련도 '+n+' / 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?"on":"")+'"></i>').join("")+'</span>';
+const ttTag = (t, small) => '<span class="tt-tag '+(TT_TAGC[t]||"c6")+(small?" sm":"")+'">'+esc(t)+'</span>';
+function ttThumb(o, cls){
+  const c = TT_TAGC[o.tags[0]]||"c6", ini = esc((o.tags[0]||o.org||"트렌드").replace(/·.*/,""));
+  const ph = '<span class="tt-ph '+c+'">'+ini+'</span>';
+  return '<div class="'+cls+'">'+ph+(/^https?:\/\//.test(o.img) ? '<img src="'+esc(o.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+'</div>';
+}
+function ttCard(o, i, toks){
+  const sel = TT.sel===o.row, fresh = ttDaysAgo(o.reg) <= 1;
+  return '<button type="button" class="tt-card'+(sel?" on":"")+(o.grade==="B"?" ref":"")+'" data-i="'+i+'" aria-pressed="'+sel+'">'+ttThumb(o,"tt-th")+
+    '<div class="tt-cb"><div class="tt-c1">'+ttBadge(o.grade)+ttRel(o.rel)+(fresh?'<span class="tt-new">NEW</span>':"")+'<span class="tt-org">'+ttHl(o.org,toks)+'</span></div>'+
+    '<div class="tt-ti">'+ttHl(o.title||"(제목 없음)",toks)+'</div>'+
+    (o.one?'<div class="tt-one">'+ttHl(o.one.replace(/\n+/g," "),toks)+'</div>':"")+
+    '<div class="tt-tags">'+o.tags.slice(0,4).map(t=>ttTag(t,1)).join("")+(o.tags.length>4?'<span class="tt-more">+'+(o.tags.length-4)+'</span>':"")+'<span class="tt-pub">발행 '+esc(o.pub.replace(/-/g,"."))+'</span></div></div></button>';
+}
+function ttDetail(o){
+  if (!o) return '<div class="ct-empty"><div class="ct-big">📈</div><b>자료를 고르면 핵심 수치·3줄 요약·상품화 시사점이 여기에 나옵니다.</b><p>S·A 등급은 보고·인용에, B 등급은 참고 신호로 봐 주세요.</p></div>';
+  const nums = ttParas(o.nums).map(x=>x.replace(/^•\s*/,""));
+  const sum = ttParas(o.sum);
+  const g = TT_GRADE[o.grade]||["",""];
+  return '<div class="tt-dh">'+ttThumb(o,"tt-hero")+'<div class="tt-dm">'+ttBadge(o.grade)+'<span class="tt-gl">'+esc(g[0])+'</span>'+ttRel(o.rel)+'<span class="tt-rl">관련도 '+o.rel+'</span></div>'+
+    '<h3>'+esc(o.title)+'</h3><div class="ct-dsub">'+esc(o.org)+' · 발행 '+esc(o.pub.replace(/-/g,"."))+' · 등록 '+esc(o.reg.replace(/-/g,"."))+'</div>'+
+    '<div class="ct-acts">'+(/^https?:/.test(o.url)?'<a class="btn primary" href="'+esc(o.url)+'" target="_blank" rel="noopener">원문 보기 ↗</a>':"")+'<a class="btn" href="'+TT_SHEET+'#gid=1054471292&range=A'+o.row+'" target="_blank" rel="noopener">시트에서 보기</a></div></div>'+
+    (o.grade==="B" ? '<div class="tt-note">B 등급(업계 전문지·유통)은 <b>참고 신호</b>입니다. 보고·인용에는 S·A 자료를 우선 써 주세요.</div>' : "")+
+    (nums.length ? '<section class="ct-sec"><h4>핵심 수치</h4><div class="tt-nums">'+nums.map(n=>'<div class="tt-num">'+esc(n)+'</div>').join("")+'</div></section>' : "")+
+    (sum.length ? '<section class="ct-sec"><h4>3줄 요약 <small>원문 재서술</small></h4><ol class="tt-sum">'+sum.map(x=>'<li>'+esc(x.replace(/^[①②③④⑤]\s*/,""))+'</li>').join("")+'</ol></section>' : "")+
+    (o.imp ? '<section class="ct-sec"><h4>상품화 시사점</h4><div class="tt-imp"><span class="tt-hyp">가설</span>'+ttParas(o.imp.replace(/^\(가설\)\s*/,"")).map(x=>'<p>'+esc(x)+'</p>').join("")+'</div></section>' : "")+
+    (o.regm ? '<section class="ct-sec"><h4>규제 메모</h4><div class="tt-reg">⚠ '+ttParas(o.regm).map(x=>'<p>'+esc(x)+'</p>').join("")+'</div></section>' : "")+
+    (o.link ? '<section class="ct-sec"><h4>연결 메모</h4><div class="tt-link">'+ttParas(o.link).map(x=>'<p>'+esc(x)+'</p>').join("")+'</div></section>' : "")+
+    '<section class="ct-sec"><h4>분류</h4><div class="tt-tags">'+o.tags.map(t=>ttTag(t)).join("")+'</div><div class="tt-tags" style="margin-top:6px">'+o.biz.map(b=>'<span class="tt-biz">'+esc(b)+'</span>').join("")+'</div></section>';
+}
+function ttDrawList(){
+  const box = document.getElementById("tt-list"); if (!box) return;
+  if (!TT.list) { box.innerHTML = '<div class="rm-note">'+(TT.err ? esc(TT_ERR[TT.err] || ("트렌드를 불러오지 못했습니다 ("+TT.err+"). 잠시 후 [새로 고침]을 눌러 주세요.")) : "트렌드를 불러오는 중입니다…")+'</div>';
+    document.getElementById("tt-detail").innerHTML = ttDetail(null); return; }
+  const [L, toks] = ttFiltered(); TT.view = L;
+  document.getElementById("tt-count").innerHTML = '<b class="num">'+L.length.toLocaleString("ko-KR")+'</b> / '+TT.list.length.toLocaleString("ko-KR")+'건';
+  let html = "", last = null;
+  L.slice(0, TT.shown).forEach((o,i)=>{
+    if (TT.sort==="reg" && o.reg !== last) { last = o.reg; const n = L.filter(x=>x.reg===o.reg).length;
+      html += '<div class="tt-day"><b>'+ttMD(o.reg)+' ('+ttWd(o.reg)+')</b>'+(o.reg===ttToday()?'<span class="tt-today">오늘</span>':"")+'<span>'+n+'건</span></div>'; }
+    html += ttCard(o,i,toks); });
+  box.innerHTML = L.length ? html+(L.length > TT.shown ? '<button class="btn rm-more" id="tt-more" type="button">'+Math.min(60, L.length-TT.shown)+'건 더 보기 (남은 '+(L.length-TT.shown)+'건)</button>' : "")
+    : '<div class="empty"><h3>조건에 맞는 자료가 없습니다</h3><p>검색어를 줄이거나 필터를 풀어 보세요.</p></div>';
+  if (!TT.sel && L.length && !window.matchMedia("(max-width:1099px)").matches) TT.sel = L[0].row;
+  document.getElementById("tt-detail").innerHTML = ttDetail(TT.list.find(o=>o.row===TT.sel));
+}
+function ttKpi(){
+  const L = TT.list, wk = L.filter(o=>ttDaysAgo(o.reg)<=6).length, td = L.filter(o=>o.reg===ttToday()).length;
+  const c = k => L.filter(o=>o.grade===k).length;
+  const k = (lab, v, sub, q) => '<button type="button" class="tt-k'+(q&&TT.quick===q?" on":"")+'"'+(q?' data-quick="'+q+'"':' disabled')+'><span>'+lab+'</span><b class="num">'+v+'</b>'+(sub?'<small>'+sub+'</small>':"")+'</button>';
+  return k("전체 자료", L.length, "2026.11.06부터") + k("오늘 들어온 자료", td, "이번 주 "+wk+"건", "new") + k("S·A 등급", c("S")+c("A"), "S "+c("S")+" · A "+c("A")+" · B "+c("B"), "sa") +
+    k("관련도 5", L.filter(o=>o.rel>=5).length, "직접 영향", "r5") + k("HBT 관련", L.filter(o=>o.hbt).length, "해밀리바이오테크", "hbt");
+}
+function ttSel(id, lab, cur, opts){
+  return '<select id="'+id+'" aria-label="'+lab+'"'+(cur?' class="on"':'')+'><option value="">'+lab+' 전체</option>'+opts.map(([v,n])=>'<option value="'+esc(v)+'"'+(cur===v?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select>';
+}
+function ttDraw(){
+  const main = document.getElementById("main"); if (!main) return;
+  if (!document.getElementById("tt-root")) {
+    main.innerHTML = '<div class="ct tt" id="tt-root"><div class="ct-top"><div class="rm-head"><h2>트렌드 트레이서</h2><span class="rm-meta" id="tt-meta"></span><span class="spacer"></span>'+
+      '<button class="btn" id="tt-reload" type="button">↻ 새로 고침</button><a class="btn" href="'+TT_SHEET+'" target="_blank" rel="noopener">구글 시트 열기</a></div>'+
+      '<div class="tt-kpi" id="tt-kpi"></div>'+
+      '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="tt-q" type="search" autocomplete="off" placeholder="제목·기관·요약·수치·시사점으로 검색 (예: GLP-1, 단백질, 식약처, 중국)" aria-label="트렌드 검색"></label>'+
+      '<div class="rm-filters" id="tt-filters"></div><div class="tt-tagbar" id="tt-tagbar"></div></div>'+
+      '<div class="ct-body tt-body"><div class="ct-list" id="tt-list"></div><aside class="ct-detail" id="tt-detail" aria-live="polite"></aside></div></div>';
+    const root = main.querySelector("#tt-root"), q = root.querySelector("#tt-q");
+    q.value = TT.q; let t;
+    q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ TT.q = q.value; TT.shown = 60; TT.sel = null; ttDrawList(); }, 140); });
+    q.addEventListener("keydown", e=>{ if (e.key==="Escape") { q.value=""; TT.q=""; ttDrawList(); } });
+    root.querySelector("#tt-reload").addEventListener("click", ()=>ttLoad(true));
+    root.addEventListener("click", e=>{
+      const k = e.target.closest("[data-quick]"); if (k) { TT.quick = TT.quick===k.dataset.quick ? "" : k.dataset.quick; TT.shown=60; TT.sel=null; ttDraw(); return; }
+      const tg = e.target.closest("[data-tag]"); if (tg) { TT.tag = TT.tag===tg.dataset.tag ? "" : tg.dataset.tag; TT.shown=60; TT.sel=null; ttDraw(); return; }
+      if (e.target.closest("#tt-more")) { TT.shown += 60; ttDrawList(); return; }
+      if (e.target.closest("#tt-clear")) { Object.assign(TT, { q:"", grade:"", rel:"", tag:"", biz:"", period:"", quick:"", shown:60, sel:null }); q.value=""; ttDraw(); return; }
+      const c = e.target.closest(".tt-card"); if (c && TT.view) ttPick(TT.view[+c.dataset.i]); });
+    root.addEventListener("change", e=>{
+      const m = { "tt-grade":"grade", "tt-rel":"rel", "tt-biz":"biz", "tt-period":"period", "tt-sort":"sort" }[e.target.id];
+      if (m) { TT[m] = e.target.value; TT.shown=60; if (m!=="sort") TT.sel=null; ttDraw(); } });
+  }
+  if (TT.list) {
+    document.getElementById("tt-kpi").innerHTML = ttKpi();
+    const cnt = {}; TT.list.forEach(o=>o.biz.forEach(b=>cnt[b]=(cnt[b]||0)+1));
+    document.getElementById("tt-filters").innerHTML =
+      ttSel("tt-grade","등급",TT.grade,[["S","S · 정부·공공"],["A","A · 협회·연구기관"],["B","B · 업계·유통(참고 신호)"]])+
+      ttSel("tt-rel","관련도",TT.rel,[["5","5 · 직접 영향"],["4","4 · 기획 근거"],["3","3 · 참고"]])+
+      ttSel("tt-biz","관련 사업",TT.biz,Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(b=>[b,b+" ("+cnt[b]+")"]))+
+      ttSel("tt-period","기간",TT.period,[["7","최근 7일"],["30","최근 30일"],["90","최근 90일"]])+
+      '<select id="tt-sort" aria-label="정렬">'+TT_SORTS.map(([k,n])=>'<option value="'+k+'"'+(TT.sort===k?" selected":"")+'>'+n+'</option>').join("")+'</select>'+
+      '<button class="btn ghost" id="tt-clear" type="button">조건 지우기</button><span class="rm-count" id="tt-count"></span>';
+    const tc = {}; TT.list.forEach(o=>o.tags.forEach(x=>tc[x]=(tc[x]||0)+1));
+    document.getElementById("tt-tagbar").innerHTML = Object.keys(tc).sort((a,b)=>tc[b]-tc[a]).map(x=>'<button type="button" class="tt-tag '+(TT_TAGC[x]||"c6")+(TT.tag===x?" on":"")+'" data-tag="'+esc(x)+'" aria-pressed="'+(TT.tag===x)+'">'+esc(x)+' <span class="num">'+tc[x]+'</span></button>').join("");
+  }
+  ttStatus(); ttDrawList();
+}
+function ttPick(o){
+  if (!o) return; TT.sel = o.row;
+  if (window.matchMedia("(max-width:1099px)").matches) { drawer('<div class="ct-drawer">'+ttDetail(o)+'</div><div class="dactions"><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>'); return; }
+  document.querySelectorAll(".tt-card").forEach(b=>{ const on = TT.view[+b.dataset.i] && TT.view[+b.dataset.i].row===o.row; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  const d = document.getElementById("tt-detail"); d.innerHTML = ttDetail(o); d.scrollTop = 0;
+}
+function renderTt(){
+  ttDraw(); ttLoad(false);
+  if (!TT.tick) {
+    TT.tick = setInterval(()=>{ if (routeKey().view==="tt" && document.visibilityState==="visible") ttLoad(true); }, 10*60e3);
+    document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="tt" && document.visibilityState==="visible" && Date.now()-TT.at > 5*60e3) ttLoad(true); });
   }
 }
 
