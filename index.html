@@ -1339,7 +1339,6 @@ function routeKey(){
 }
 function route(){
   const r = routeKey();
-  if (S.canWrite===false && (r.view==="rm"||r.view==="ct"||r.view==="tt"||r.view==="wr")) return {view:"home", tab:"active"}; /* 보기 권한: 원료 DB·거래처·트렌드·주간 보고는 열 수 없음 */
   if (r.view==="product" && S.products[r.pid]) return r;
   if (r.view==="product") return {view:"home", tab:"active"};
   return r;
@@ -3163,7 +3162,6 @@ function appSwitch(cur){
   const L = (u,k,t)=>'<a href="'+u+'"'+(cur===k?' aria-current="page"':'')+'>'+t+'</a>';
   /* 순서: 일정 보드, 제안서, 디자인, 원료 DB, 거래처, 트렌드, 주간 보고. 보기 권한은 제안서·디자인만 보인다 */
   const dr = L(URLP.dp,"dp","제안서")+L(URLP.dg,"dg","디자인");
-  if (S.canWrite===false) return '<nav class="appsw" aria-label="보드 전환">'+dr+'</nav>';
   return '<nav class="appsw" aria-label="보드 전환">'+L(URLP.home,"home","일정 보드")+dr+L(URLP.rm,"rm","원료 DB")+L(URLP.ct,"ct","거래처")+L(URLP.tt,"tt","트렌드")+L(URLP.wr,"wr","주간 보고")+'</nav>';
 }
 function rmPrep(headers, rows){
