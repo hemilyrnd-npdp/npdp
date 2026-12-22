@@ -375,6 +375,9 @@ main:has(> .guide){overflow-y:auto;display:block;scrollbar-gutter:stable}
 .drv-name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .drv-go{flex:none;color:var(--accent);font-weight:600;font-size:12.5px;white-space:nowrap}
 .drv-empty{padding:18px 14px;color:var(--muted);font-size:13px}
+.drv-groups{display:flex;flex-direction:column;gap:20px}
+.drv-cat{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--fg)}
+.drv-cat .num{font-weight:500;font-size:12px;opacity:.65;margin-left:2px}
 .tabnote{margin-left:auto;font-size:12px;color:var(--faint);padding-bottom:6px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -3133,11 +3136,19 @@ const RM_ERR = { setup:"원료 DB 연결을 준비하고 있습니다. 중계 �
    열람 권한은 Drive 공유 설정(개별 메일)이 결정한다. 제품 추가·삭제 시 이 목록을 고쳐 다시 배포한다. [제품명, 제안서 폴더 id, 디자인 폴더 id] */
 const DRV_BASE = "https://drive.google.com/drive/folders/";
 const DRV = [["황성주 박사의 유기농 동결건조 노블 베리 7", "1L9u4cG4hKBK-VvGd8JkYGlCAdV7T7kan", "1BjBxvXcBZiihOw2ZmpAQnTT6xmadFGOx"], ["황성주 박사의 라이프밀 데일리", "1f90wS5cmuVbAjvfQhuFnKuIpkd4dy12t", "1QQ2urGdpFW2X8ciC2Uv6G3QzHGvXUSvk"], ["황성주 박사의 1일 1생식 라이프밀", "1F-eNZCZftQGrJ2qGFCG-9F5DdUZ7XOxc", "1TRylFJhH97OQV3ta9BixilFEJjGAvO3O"], ["황성주 박사의 1일 1생식 라이프밀 [1kg]", "19Wlh-OJ6Bxda3DMsDsdF1iZqMivAQLBs", "1xZE90U84CcgnDsNS9uk8E8j7VJQ7ODkx"], ["황성주 박사의 영양식", "1H_vJ2REsE6ANLdpFUpnkLzZ_31WikvN_", "1Q3XtLCD2IbM6DX0CpC8Bee2_cznzG4gF"], ["황성주 박사의 1일 영양 건강식", "1RcK7Zflt23i2boLIV0s71_3efaNlzSn1", "1qr8Z4ujudbIxvGngUJkRiqK500URPU5O"], ["황성주 박사의 발효건강식", "1zSUIw0AA-fdUihdRbCSneqzHXewmVvfh", "1GeqYQp061SrMqXatpYWqTTjy5-ZZdTzS"], ["황성주 박사의 라이프뮨", "14y4huDU_nwOO6cGCfsagKzwItFH62fMQ", "12LJBz-8gzXqadUOPQqZyPRQLFxqdW9gm"], ["황성주 박사의 Dr. 샐러드", "1wejWaFKIpppUOJNNZhTiw0LFuJYD-B6g", "1Eg4ChZUwpQltc-FW0rKSs24zykIhbMFs"], ["황성주 박사의 Dr. 샐러드V", "1fpU2YOwFBMPDcaRWH3WS_kmbBsTHYLyQ", "1zv1jKj7DigAnBmpMMBq5_huwiaxLyW6Q"], ["황성주 박사의 동결건조 큐브_생식 2종", "1qxXE8dw7drWSaEXeRy5MZ-xy9Yc6gS47", "1ZotPDKbEkwjempUD7izbCDVIpNMHxZTn"], ["황성주 박사의 동결건조 큐브_크림치즈 5종", "1lq5YY81jHrtnXltu8bqRGxly5rjhCFsw", "1Is-sphMnYekRsxqZXSa0PptRoObPUQWp"], ["황성주 박사의 프로틴 골드 HIGH5", "1hhVuzEvpgKuZQzMRR76nRov_oAUl_WY8", "1A---kTQc-2MHyZgvTiORzKHUEvi8UJx0"], ["황성주 박사의 데이 업 프로틴 쉐이크 4종", "1Oydm6x8aOJh59NyMKF9ZEDcBPFXwK_PU", "1tQNo0i8KTCk4f24Y64TVbR0WiXHgECrK"], ["황성주 박사의 데이 업 프로틴 쉐이크 4종 [1kg]", "1rwiYnLhAaO8JXOTBtomLjL4vlbkc1wiG", "1S_HA-jJvyOdfTmhFubBC0cYjPNl8S1VO"], ["황성주 박사의 프로틴스프", "1UoQDALhwsIMBzKK6_QkceOjf63E3PkDP", "1-kwp2jvPKDo95B3oeXxzrkLBjqDAxu9B"], ["황성주 박사의 1일 1프로틴 블랙", "1Tup7fFdtldOy8XJ-ZBRPPnAvhSJyQS4w", "1VO_SO5lWdyxPbv7Q_eXYvNa_aHmbuSe6"], ["프로틴바이트 미니 (가제)", "10Zz0Or_0RUB9LbaW3L4gy5rrmhwwasHh", "1yCYOMIqz7zDKTdo3N_MeWlvFf260VLeS"], ["황성주 박사의 데이 크런치 프로틴바[2종]", "1TLmkaAhQgT2tiOiPtKemO-MgKZzuR9m4", "1BstRUdjO8JMPdr2B85TsGIeXT4gGrfMJ"], ["갓 구운 하루견과", "1QilVYTf9lHAmZv7FjGgOZzSLd_Av7prg", "1aU47bdY_0oOcH1QDAr4z5Gxg3M-2-MiF"], ["Whole Grain 저당 그래놀라", "1-DUPB0iXofoUTLuFOCPNZtQkhYYGdG0c", "1DHHr7tOUHZx3tmdlo1JUX0FzgGSwOgBZ"], ["황성주 박사의 동결건조 과일칩 4종", "1U8tX-caZipd4hNED_0dmOAkFKhfwZcSx", "1rRp2eHbnFQUXl6IgFhAOOZEF1DhWbrf4"], ["황성주 박사의 젤리 3종", "1NECnMqOpEq8bWUwlS4NmyVTnmi0zCyUn", "1x89obfIotS-dpOZE_qh9HxneP3X65He0"], ["황성주 박사의 프룻 젤리 스틱 3종", "1b1qkVLtJsObrtclq4V_r-GELK7bO3N0g", "1VtGXTrv-BLSVqTUEmS0oJdRHFng4JuqB"]];
+/* 라이프밀 브로슈어(2026.11) 카테고리. DRV 배열과 같은 순서로 0~3 (제품 추가 시 DRV와 함께 고친다) */
+const DRV_CATS = ["라이프밀","고기능 영양식","프로틴","식물성 간식"];
+const DRV_CAT = [1,0,0,0,1,1,1,1,1,1,3,3,2,2,2,2,2,2,2,2,2,3,3,3];
 function drvRows(kind, q){
   const k = kind==="dp" ? 1 : 2, word = kind==="dp" ? "제안서" : "디자인", s = String(q||"").trim().toLowerCase();
   const list = DRV.filter(r=>!s || r[0].toLowerCase().includes(s));
   if (!list.length) return '<div class="drv-empty">‘'+esc(q)+'’에 맞는 제품이 없습니다.</div>';
-  return list.map(r=>'<a class="drv-row" href="'+DRV_BASE+encodeURIComponent(r[k])+'" target="_blank" rel="noopener noreferrer"><span class="drv-n num">'+(DRV.indexOf(r)+1)+'</span><span class="drv-name">'+esc(r[0])+'</span><span class="drv-go">'+word+' 폴더 열기 ↗</span></a>').join("");
+  return DRV_CATS.map((cn,ci)=>{
+    const g = list.filter(r=>DRV_CAT[DRV.indexOf(r)]===ci);
+    if (!g.length) return "";
+    return '<section class="drv-grp"><h3 class="drv-cat">'+esc(cn)+' <span class="num">'+g.length+'</span></h3><div class="drv-list">'+
+      g.map((r,i)=>'<a class="drv-row" href="'+DRV_BASE+encodeURIComponent(r[k])+'" target="_blank" rel="noopener noreferrer"><span class="drv-n num">'+(i+1)+'</span><span class="drv-name">'+esc(r[0])+'</span><span class="drv-go">'+word+' 폴더 열기 ↗</span></a>').join("")+'</div></section>';
+  }).join("");
 }
 function renderDrv(kind){
   const main = document.getElementById("main"); if (!main) return;
@@ -3145,7 +3156,7 @@ function renderDrv(kind){
   main.innerHTML = '<section class="home drv"><div class="home-head"><div><h2>'+word+'</h2></div></div>'+
     '<p class="drv-note">제품별 '+word+' 폴더입니다. 누르면 Google Drive가 새 탭에서 열립니다. 열리지 않으면 공유받은 Google 계정으로 로그인했는지 확인하고, 권한이 없으면 상품화본부에 요청해 주세요.</p>'+
     '<input class="drv-q" id="drv-q" type="search" placeholder="제품명 검색" aria-label="제품명 검색" autocomplete="off" value="'+esc(S.drvq||"")+'">'+
-    '<div class="drv-list" id="drv-list">'+drvRows(kind, S.drvq)+'</div></section>';
+    '<div class="drv-groups" id="drv-list">'+drvRows(kind, S.drvq)+'</div></section>';
   main.querySelector("#drv-q").addEventListener("input", e=>{ S.drvq = e.target.value; main.querySelector("#drv-list").innerHTML = drvRows(kind, S.drvq); });
 }
 function appSwitch(cur){
