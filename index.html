@@ -3296,7 +3296,6 @@ function renderRm(){
 /* ---------- 거래처 (BASE+"ct") ----------
    구글 시트 「(주)해밀리 상품화본부 업무용 계정 및 연락처정보」의 '거래처 전체(명함DB)' 탭을 원료 DB와 같은 중계 웹 앱으로 읽는다(action "contacts").
    중계 웹 앱이 멤버 로그인을 확인하고, 비밀번호 값은 가려서 보낸다. 시트는 읽기만 한다. 업체 단위로 묶어 보여 준다. */
-const CT_SHEET = "https://docs.google.com/spreadsheets/d/1MRlviAOAA-uVEdkDz0KwZFXHTleYHBOYPSicvNw3ZVA/edit";
 const CT = { list:null, groups:null, at:0, gid:245035912, loading:false, err:null, q:"", scope:"all", cat:"", region:"", ini:"", sort:"name",
   retired:false, met:false, shown:120, sel:null, tick:null, view:null };
 const CT_CATS = [["원료","c0"],["제조","c1"],["부자재","c3"],["유통","c4"],["브랜드","c2"],["기타","c6"],["자사","c5"]];
@@ -3514,7 +3513,7 @@ function ctCopyBtn(v){ return v ? '<button type="button" class="ct-copy" data-co
 function ctPerson(p){
   const line = (lab, kind, v, copy) => v ? '<div class="ct-f"><span class="ct-fl">'+lab+'</span><span class="ct-fv">'+ctLink(kind,v)+'</span>'+(copy?ctCopyBtn(v):"")+'</div>' : "";
   return '<div class="ct-pc'+(p.retired?" ret":"")+'"><div class="ct-pn">'+esc(p.nm||"(이름 없음)")+(p.retired?'<span class="ct-rt">퇴사</span>':"")+
-    (p.dept?'<span class="ct-dept">'+esc(p.dept)+'</span>':"")+'<a class="ct-src" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+p.row+'" target="_blank" rel="noopener" title="시트의 '+p.row+'행 열기">'+p.row+'행</a></div>'+
+    (p.dept?'<span class="ct-dept">'+esc(p.dept)+'</span>':"")+'</div>'+
     line("휴대폰","tel",p.hp,true)+line("사무실","tel",p.tel,true)+line("팩스","",p.fax,false)+line("메일","mail",p.em,true)+'</div>';
 }
 function ctDetail(g){
@@ -3529,8 +3528,7 @@ function ctDetail(g){
   const wd = d => { const x = new Date(d+"T00:00:00"); return isNaN(x) ? "" : " ("+"일월화수목금토"[x.getDay()]+")"; };
   return '<div class="ct-dh"><span class="ct-cat '+ctCatCls(g.cat)+'">'+esc(g.cat)+'</span>'+(g.region?'<span class="ct-reg">'+esc(g.region)+'</span>':"")+
     '<h3>'+esc(g.co)+'</h3><div class="ct-dsub">담당자 '+g.active+'명'+(g.depts.length?" · 부서 "+g.depts.length+"곳":"")+(g.people.length>g.active?" · 퇴사 "+(g.people.length-g.active)+"명":"")+(g.last?" · 최근 만남 "+ctDate(g.last)+" ("+ctAgo(g.last)+")":"")+'</div>'+
-    '<div class="ct-acts">'+(web?'<a class="btn" href="'+esc(web)+'" target="_blank" rel="noopener">홈페이지</a>':"")+
-    '<a class="btn" href="'+CT_SHEET+'#gid='+CT.gid+'&range=A'+g.rowMin+'" target="_blank" rel="noopener">시트에서 보기</a></div></div>'+
+    '<div class="ct-acts">'+(web?'<a class="btn" href="'+esc(web)+'" target="_blank" rel="noopener">홈페이지</a>':"")+'</div></div>'+
     '<section class="ct-sec"><h4>담당자</h4><div class="ct-pcs">'+P.map(ctPerson).join("")+'</div></section>'+
     ((addrs.length||facs.length) ? '<section class="ct-sec"><h4>주소</h4>'+addrs.map(a=>'<div class="ct-addr"><span class="ct-fl">사무실</span><span class="ct-fv">'+esc(a)+'</span>'+map(a)+ctCopyBtn(a)+'</div>').join("")+
       facs.map(a=>'<div class="ct-addr"><span class="ct-fl">공장</span><span class="ct-fv">'+esc(a)+'</span>'+map(a)+ctCopyBtn(a)+'</div>').join("")+'</section>' : "")+
@@ -3570,7 +3568,7 @@ function ctDraw(){
   const main = document.getElementById("main"); if (!main) return;
   if (!document.getElementById("ct-root")) {
     main.innerHTML = '<div class="ct" id="ct-root"><div class="ct-top"><div class="rm-head"><h2>거래처</h2><span class="rm-meta" id="ct-meta"></span><span class="spacer"></span>'+
-      '<button class="btn" id="ct-reload" type="button">↻ 새로 고침</button><a class="btn" href="'+CT_SHEET+'#gid='+CT.gid+'" target="_blank" rel="noopener">구글 시트 열기</a></div>'+
+      '<button class="btn" id="ct-reload" type="button">↻ 새로 고침</button></div>'+
       '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="ct-q" type="search" autocomplete="off" placeholder="업체·담당자·초성(ㅎㅍ)·전화 끝자리·메일·지역·원료명으로 검색  ( / 키로 바로 입력 )" aria-label="거래처 검색"></label>'+
       '<div class="rm-scope" role="group" aria-label="검색 범위">'+CT_SCOPES.map(([k,n])=>'<button class="chip" type="button" data-scope="'+k+'" aria-pressed="'+(CT.scope===k)+'">'+n+'</button>').join("")+'</div>'+
       '<div class="ct-cats" id="ct-cats" role="group" aria-label="구분"></div><div class="rm-filters" id="ct-filters"></div></div>'+
