@@ -3117,7 +3117,6 @@ let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(
    구글 시트 「원료 DB (협력 업체 원료 스펙 통합)」를 시트에 붙인 중계 웹 앱(Apps Script)으로 읽어 온다.
    중계 웹 앱은 로그인 토큰과 멤버 명단(members/{메일})을 확인한 사람에게만 데이터를 준다. 시트는 읽기만 한다. */
 const RM_RELAY = "https://script.google.com/macros/s/AKfycbxPrqPNvMVxcO7cLPIpOjzj5moE-9Y81ThixS8hKVr6bdyVHO2e5EJV5vIgOoAjPxYS/exec";   /* Apps Script 웹 앱 주소(…/exec). 비어 있으면 연결 준비 안내를 보여 줌 */
-const RM_SHEET_URL = "https://docs.google.com/spreadsheets/d/1X6B_gyGb-YTj0Mq-m4ww-vrtzyevxJpAKA6Nb6dR5F0/edit";
 const RM = { rows:null, at:0, updated:"", loading:false, err:null, q:"", scope:"all", f:{}, sort:"date", shown:90, tick:null, built:false };
 const RM_SCOPES = [["all","전체"],["name","원료명"],["func","기능성"],["point","소구점·특이사항"],["marker","지표성분"],["form","제형"],["origin","원산지"],["sup","공급사"]];
 const RM_FIELDS = {
@@ -3259,7 +3258,7 @@ function rmDraw(){
   const main = document.getElementById("main"); if (!main) return;
   if (!document.getElementById("rm-root")) {
     main.innerHTML = '<div class="rm" id="rm-root"><div class="rm-head"><h2>협력 업체 원료 DB</h2><span class="rm-meta" id="rm-meta"></span><span class="spacer"></span>'+
-      '<button class="btn" id="rm-reload" type="button">↻ 새로 고침</button><a class="btn" href="'+RM_SHEET_URL+'" target="_blank" rel="noopener">구글 시트 열기</a></div>'+
+      '<button class="btn" id="rm-reload" type="button">↻ 새로 고침</button></div>'+
       '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="rm-q" type="search" autocomplete="off" placeholder="원료명, 기능성, 소구점, 지표성분, 제형, 원산지로 검색 (띄어 쓰면 모두 포함)" aria-label="원료 검색"></label>'+
       '<div class="rm-scope" role="group" aria-label="검색 범위">'+RM_SCOPES.map(([k,n])=>'<button class="chip" type="button" data-scope="'+k+'" aria-pressed="'+(RM.scope===k)+'">'+n+'</button>').join("")+'</div>'+
       '<div class="rm-filters" id="rm-filters"></div><div id="rm-body"></div></div>';
@@ -3289,7 +3288,7 @@ function rmOpen(o){
   const [, lab] = rmAge(o);
   drawer('<h3>'+esc(o["원료명(국문)"]||o["원료명(영문·상품명)"]||"원료")+'</h3><div class="ctx">'+esc([o["공급사"], "제안 시기 "+lab+(o._basis?" ("+o._basis+" 기준)":"")].filter(Boolean).join(" · "))+'</div>'+
     '<dl class="rm-dl">'+keys.map(k=>'<dt>'+esc(k)+'</dt><dd>'+esc(o[k])+'</dd>').join("")+'</dl>'+
-    '<div class="dactions">'+(link?'<a class="btn primary" href="'+esc(link)+'" target="_blank" rel="noopener">원본 자료 열기</a>':'')+'<a class="btn" href="'+RM_SHEET_URL+'" target="_blank" rel="noopener">시트에서 보기</a><div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>');
+    '<div class="dactions">'+(link?'<a class="btn primary" href="'+esc(link)+'" target="_blank" rel="noopener">원본 자료 열기</a>':'')+'<div class="spacer"></div><button class="btn ghost" data-close type="button">닫기</button></div>');
 }
 function renderRm(){
   rmDraw(); rmLoad(false);
@@ -3880,7 +3879,7 @@ function renderTt(){
    이번 주: 원본 주간 보고 시트 '상품화' 탭(중계 웹 앱이 읽기만 함) / 지난 주: 「주간 보고 이력 (NPDP 연동용)」 스냅숏.
    같은 중계 웹 앱 action "weekly". 사이트는 문구를 바꾸지 않고 시트 그대로 보여 준다(개수 집계만).
    글자색: 빨강 = 이슈, 파랑 = 중점 (시트와 같음). */
-const WR = { list:null, at:0, loading:false, err:null, liveErr:"", sel:null, q:"", sec:"", flt:"", sheetUrl:"", histUrl:"", tick:null, focus:null };
+const WR = { list:null, at:0, loading:false, err:null, liveErr:"", sel:null, q:"", sec:"", flt:"", tick:null, focus:null };
 const WR_SECS = [["pd","1. 상품화","신제품 개발 & 기존품 리뉴얼","c0"],["st","2. 안정화","제품 운영 & 관리","c3"],["sg","3. 전략화","경영진 지시 & 중장기 과제 & 광고홍보","c4"]];
 const WR_ERR = { not_member:"주간 보고를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
   bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.",
@@ -3967,7 +3966,7 @@ async function wrLoad(force){
     (j.hist||[]).forEach(h=>{ if (h && h.date) by.set(h.date, h); });
     if (j.live && j.live.date) by.set(j.live.date, Object.assign({}, j.live, { live:true }));
     WR.list = [...by.values()].sort((a,b)=>b.date.localeCompare(a.date)).map(wrPrep);
-    WR.liveErr = j.liveErr || ""; WR.sheetUrl = j.sheetUrl || ""; WR.histUrl = j.histUrl || "";
+    WR.liveErr = j.liveErr || "";
     if (!WR.sel || !WR.list.some(r=>r.date===WR.sel)) WR.sel = WR.list.length ? WR.list[0].date : null;
     WR.at = Date.now(); WR.err = null;
   } catch(e) { WR.err = String(e && e.message || e); }
@@ -4078,9 +4077,6 @@ function wrDrawBody(){
   const idx = WR.list.findIndex(r=>r.date===WR.sel);
   document.getElementById("wr-prev").disabled = idx < 0 || idx >= WR.list.length-1;
   document.getElementById("wr-next").disabled = idx <= 0;
-  const ol = document.getElementById("wr-open"); const r = wrCur();
-  ol.hidden = !(r && r.live && WR.sheetUrl); if (WR.sheetUrl) ol.href = WR.sheetUrl;
-  const hl = document.getElementById("wr-hist"); hl.hidden = !WR.histUrl; if (WR.histUrl) hl.href = WR.histUrl;
   b.innerHTML = (WR.liveErr ? '<p class="wr-note">이번 주 원본 시트를 읽지 못했습니다: '+esc(WR.liveErr)+'</p>' : "") + (WR.q.trim() ? wrSearch() : wrReport());
   const on = document.querySelector(".wr-wk.on"); if (on) on.scrollIntoView({ block:"nearest", inline:"nearest" });
 }
@@ -4094,7 +4090,7 @@ function wrDraw(){
   const main = document.getElementById("main"); if (!main) return;
   if (!document.getElementById("wr-root")) {
     main.innerHTML = '<div class="wr" id="wr-root"><div class="wr-in"><div class="rm-head"><h2>주간 보고</h2><span class="rm-meta" id="wr-meta"></span><span class="spacer"></span>'+
-      '<button class="btn" id="wr-reload" type="button">↻ 새로 고침</button><span class="wr-dls" role="group" aria-label="내려받기"><button class="btn" type="button" data-dl="xlsx" title="현재 양식 엑셀 (고른 주차)">⬇ 엑셀</button><button class="btn" type="button" data-dl="pdf" title="현재 양식 PDF (고른 주차)">PDF</button><button class="btn" type="button" data-dl="ppt" title="비주얼 PPT (고른 주차)">PPT</button></span><a class="btn" id="wr-open" target="_blank" rel="noopener" hidden>원본 시트 열기</a><a class="btn ghost" id="wr-hist" target="_blank" rel="noopener" hidden>이력 시트</a></div>'+
+      '<button class="btn" id="wr-reload" type="button">↻ 새로 고침</button><span class="wr-dls" role="group" aria-label="내려받기"><button class="btn" type="button" data-dl="xlsx" title="현재 양식 엑셀 (고른 주차)">⬇ 엑셀</button><button class="btn" type="button" data-dl="pdf" title="현재 양식 PDF (고른 주차)">PDF</button><button class="btn" type="button" data-dl="ppt" title="비주얼 PPT (고른 주차)">PPT</button></span></div>'+
       '<div class="wr-wbar"><button type="button" class="btn ghost" id="wr-prev" aria-label="이전 주">‹</button><div class="wr-weeks" id="wr-weeks" role="group" aria-label="보고 주차"></div><button type="button" class="btn ghost" id="wr-next" aria-label="다음 주">›</button></div>'+
       '<label class="rm-search"><span class="ico" aria-hidden="true">🔍</span><input id="wr-q" type="search" autocomplete="off" placeholder="전체 주간 보고에서 검색 — 제품·거래처·키워드 (예: 프로틴바, 코스트코, 시생산, 표시사항)" aria-label="주간 보고 검색"></label>'+
       '<div id="wr-body" class="wr-body"></div></div></div>';
