@@ -4148,23 +4148,23 @@ function renderWr(){
 /* ===== 주간 보고: Design 탭 (글 + 시트 위에 올린 그림) =====
    중계 action "wrdesign". 그림이 커서 [Design]을 열 때만 불러오고, 시트가 그대로면(sig 같음) 다시 받지 않는다.
    이번 주 = 원본 시트의 지금 내용, 지난 주 = 스냅숏 때 저장한 내용. 읽기 전용. */
-const WD = { by:{}, busy:"" };
-const WD_ERR = { no_design:"이 주차의 Design 탭은 저장되어 있지 않습니다. 2026-12-28 보고분부터 매주 저장됩니다.",
+const WRDZ = { by:{}, busy:"" };
+const WRDZ_ERR = { no_design:"이 주차의 Design 탭은 저장되어 있지 않습니다. 2026-12-28 보고분부터 매주 저장됩니다.",
   old_relay:"Design 탭 연결을 준비하고 있습니다. 중계 웹 앱이 새 판으로 배포되면 이 화면에 바로 나타납니다." };
 async function wdLoad(date, force){
-  const r = WR.list && WR.list.find(x=>x.date===date); if (!r || WD.busy === date) return;
-  const have = WD.by[date], stale = r.live && have && Date.now()-have.at > 5*60e3;
+  const r = WR.list && WR.list.find(x=>x.date===date); if (!r || WRDZ.busy === date) return;
+  const have = WRDZ.by[date], stale = r.live && have && Date.now()-have.at > 5*60e3;
   if (have && !force && !stale) return;
-  WD.busy = date;
+  WRDZ.busy = date;
   try {
     const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
     const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ idToken:tok, action:"wrdesign", date, sig:have&&have.d?have.d.sig:"" }) });
     const j = await res.json();
     if (j.kind !== "wrdesign") throw new Error(j.ok ? "old_relay" : (j.error || "server_error"));
     if (!j.ok) throw new Error(j.error || "server_error");
-    WD.by[date] = j.same ? Object.assign(have, { at:Date.now(), err:"" }) : { d:j, at:Date.now(), err:"" };
-  } catch(e) { WD.by[date] = { d:have&&have.d, at:Date.now(), err:String(e && e.message || e) }; }
-  if (WD.busy === date) WD.busy = "";
+    WRDZ.by[date] = j.same ? Object.assign(have, { at:Date.now(), err:"" }) : { d:j, at:Date.now(), err:"" };
+  } catch(e) { WRDZ.by[date] = { d:have&&have.d, at:Date.now(), err:String(e && e.message || e) }; }
+  if (WRDZ.busy === date) WRDZ.busy = "";
   if (routeKey().view==="wr" && WR.tab==="design" && WR.sel===date) wrDrawBody();
 }
 /* 제목 줄(■ … / ① …)로 묶고, 그 아래 글과 그림을 넣는다 */
@@ -4179,9 +4179,9 @@ function wdGroups(d){
 }
 function wdHtml(){
   const r = wrCur(); if (!r) return '<p class="wr-empty">보고서가 없습니다.</p>';
-  const s = WD.by[r.date];
+  const s = WRDZ.by[r.date];
   if (!s) return '<div class="rm-msg">Design 탭을 불러오는 중… 그림이 많으면 10초쯤 걸립니다.</div>';
-  if (!s.d) return '<div class="rm-msg">'+esc(WD_ERR[s.err]||WR_ERR[s.err]||("Design 탭을 불러오지 못했습니다. ("+s.err+")"))+'</div>';
+  if (!s.d) return '<div class="rm-msg">'+esc(WRDZ_ERR[s.err]||WR_ERR[s.err]||("Design 탭을 불러오지 못했습니다. ("+s.err+")"))+'</div>';
   const d = s.d, html = t => wrSpan(wrTx(t), wrRuns(t), 0, wrTx(t).length).replace(/\n/g,"<br>");
   let h = (s.err ? '<p class="wr-note">새 내용을 불러오지 못해 앞서 받은 내용을 보여 줍니다.</p>' : "")+
     '<p class="wr-kind">'+esc(r.date.replace(/-/g,". "))+'. 보고 · 그림 '+d.pics.length+'장 · '+(r.live ? "원본 시트 Design 탭을 시트 배치 그대로 보여 줍니다 (읽기 전용). 그림을 누르면 크게 보입니다." : "저장본"+(d.saved?" "+esc(d.saved):"")+" (읽기 전용)")+'</p>';
@@ -4199,7 +4199,7 @@ function wdHtml(){
   return h;
 }
 function wdZoom(i){
-  const s = WD.by[WR.sel], p = s && s.d && s.d.pics[i]; if (!p) return;
+  const s = WRDZ.by[WR.sel], p = s && s.d && s.d.pics[i]; if (!p) return;
   const el = document.createElement("dialog"); el.className = "wd-zoom";
   el.innerHTML = '<div><img src="data:'+esc(p.mime)+';base64,'+p.b64+'" alt="크게 본 그림"></div><button type="button">닫기 ✕</button>';
   el.addEventListener("click", ()=>el.close()); el.addEventListener("close", ()=>el.remove());
