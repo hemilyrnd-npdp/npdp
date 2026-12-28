@@ -3183,7 +3183,7 @@ function appSwitch(cur){
   /* 순서: 일정 보드, 제안서, 디자인, 원료 DB, 거래처, 트렌드, 주간 보고. 보기 권한은 제안서·디자인만 보인다 */
   const dr = L(URLP.dp,"dp","제안서")+L(URLP.dg,"dg","디자인");
   if (S.canWrite===false) return '<nav class="appsw" aria-label="보드 전환">'+dr+'</nav>';
-  return '<nav class="appsw" aria-label="보드 전환">'+L(URLP.home,"home","일정 보드")+dr+L(URLP.rm,"rm","원료 DB")+L(URLP.ct,"ct","거래처")+L(URLP.tt,"tt","트렌드")+L(URLP.wr,"wr","주간 보고")+'</nav>';
+  return '<nav class="appsw" aria-label="보드 전환">'+L(URLP.home,"home","일정 보드")+dr+L(URLP.rm,"rm","원료 DB")+(S.ctOk||cur==="ct"?L(URLP.ct,"ct","거래처"):"")+L(URLP.tt,"tt","트렌드")+L(URLP.wr,"wr","주간 보고")+'</nav>';
 }
 function rmPrep(headers, rows){
   const H = headers.map(h=>String(h||"").trim());
@@ -3326,7 +3326,15 @@ const CT_INI = ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ
 const CT_REG = [[/서울/,"서울"],[/인천/,"인천"],[/경기/,"경기"],[/부산/,"부산"],[/대구/,"대구"],[/광주광역|광주시\s*[가-힣]+구|광주\s*(?:광역시|[가-힣]+구)/,"광주"],[/대전/,"대전"],[/울산/,"울산"],[/세종/,"세종"],
   [/강원/,"강원"],[/충청북|충북/,"충북"],[/충청남|충남/,"충남"],[/전라북|전북/,"전북"],[/전라남|전남/,"전남"],[/경상북|경북/,"경북"],[/경상남|경남/,"경남"],[/제주/,"제주"],
   [/[가-힣]+(?:시|군)\s+[가-힣]+(?:읍|면|동)/,""],[/\b(?:USA|U\.S\.A|Japan|China|Taiwan|Germany|France|Italy|Spain|India|Canada|Australia|Netherlands|UK|Singapore|Vietnam|Thailand|Malaysia|Indonesia|Korea)\b|日本|中国|台灣|台湾|東京|大阪|上海|北京/i,"해외"]];
-const CT_ERR = { not_member:"거래처를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
+/* 거래처는 상품화본부 4인(+본부 공용 관리자 계정)만 본다. 진짜 차단은 중계 웹 앱(CT_ALLOW)이 메일 주소로 하고, 여기서는 탭과 화면만 숨긴다.
+   저장소가 공개라 메일 주소 대신 해시만 둔다. */
+const CT_HASH = ["cd2dea17f21feda918531697b295e5eceb9a9f4e62a49e0f99cc8c083a6c693e", "fc98e47b884d12240ebb1263bd2236e696a2113f2b57c70600e1b8aea9b21084", "8d46fa6c39dd623732f852f459b22f74e29e616d9cdd281012b180c440dcb08d", "582b398c6b00498903e70bdd1ea5468cd2bff8af2c43b93a2db6cf514c41ac42", "4a4bc878780422233523e08a9d7228a24f027d45617765948dfc787cdb0a41a8"];
+async function ctAllowed(){
+  try { const a = window.npdpAccount && window.npdpAccount(); if (!a || !a.email) return false;
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("npdp-ct|"+a.email.toLowerCase()));
+    return CT_HASH.includes([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")); } catch(e) { return false; }
+}
+const CT_ERR = { ct_denied:"거래처는 상품화본부 4인만 볼 수 있습니다. 필요한 연락처는 상품화본부에 문의해 주세요.", not_member:"거래처를 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
   bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.",
   old_relay:"거래처 연결을 준비하고 있습니다. 중계 웹 앱이 새 판으로 배포되면 이 화면에 바로 거래처가 나타납니다." };
 const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -3430,6 +3438,8 @@ function ctPrep(headers, rows){
   return [people, groups];
 }
 async function ctLoad(force){
+  if (S.ctOk === undefined) return;   /* 로그인 확인 중 */
+  if (!S.ctOk) { CT.list = null; CT.groups = null; CT.err = "ct_denied"; ctDraw(); return; }
   if (typeof RM_RELAY === "undefined" || !RM_RELAY) { CT.err = "old_relay"; ctDraw(); return; }
   if (CT.loading) return;
   if (CT.groups && !force && Date.now()-CT.at < 2*60e3) return;
@@ -4494,7 +4504,7 @@ async function wrPpt(r){
   S.db = db;
   window.claude.use("downloads").then(x=>{ S.dl=x; }).catch(()=>{});
   window.claude.use("assets").then(x=>{ S.assets=x; }).catch(()=>{});
-  window.claude.use("user").then(async u=>{ if(!u) return; S.user=u; S.isAdmin=!!u.isAdmin; try{ S.me = await u.id(); }catch(e){} const c = await u.can("data.write"); if (c===false) { S.canWrite=false; } render(); }).catch(()=>{});
+  window.claude.use("user").then(async u=>{ if(!u) return; S.user=u; S.isAdmin=!!u.isAdmin; try{ S.me = await u.id(); }catch(e){} const c = await u.can("data.write"); if (c===false) { S.canWrite=false; } S.ctOk = await ctAllowed(); render(); }).catch(()=>{});
   S.imgs = {};
   const r0 = routeKey();
   if (r0.legacy) history.replaceState(null, "", (r0.view==="product"?URLP.product(r0.pid):(r0.tab==="done"?URLP.archive:URLP.home)) + location.search);
