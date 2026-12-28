@@ -1011,6 +1011,7 @@ button.wr-k.on{background:color-mix(in srgb,var(--cc) 12%,var(--surface));border
 .wd-t{font-size:14.5px;line-height:1.6;margin:4px 2px;word-break:keep-all;overflow-wrap:anywhere}
 .wd-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);margin:0 0 14px}
 .wd-board{position:relative;width:100%}
+.wd-tag{position:absolute;font-size:14.5px;font-weight:700;line-height:1.5;color:#1b1f1c;white-space:nowrap;background:rgba(255,255,255,.85);border-radius:4px;padding:0 3px}
 .wd-pic{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px;overflow:hidden}
 .wd-pic img{width:100%;height:100%;display:block;object-fit:fill}
 .wd-pic:hover,.wd-pic:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -1019,7 +1020,7 @@ button.wr-k.on{background:color-mix(in srgb,var(--cc) 12%,var(--surface));border
 .wd-zoom>div{width:100%;height:100%;overflow:auto;display:flex;padding:56px 20px 20px;box-sizing:border-box;cursor:zoom-out}
 .wd-zoom img{margin:auto;background:#fff;border-radius:8px;max-width:100%;max-height:100%;min-width:min(60vw,560px);object-fit:contain}
 .wd-zoom button{position:fixed;top:12px;right:16px;font:inherit;font-weight:700;background:#fff;color:#111;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
-@media (max-width:760px){.wd-card{padding:10px}.wd-board{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;aspect-ratio:auto!important;max-width:none!important}.wd-pic{position:static;height:auto!important;width:auto!important;flex:1 1 100%}.wd-pic.sm{flex:1 1 28%;max-width:46%}.wd-pic img{height:auto;max-height:70vh;object-fit:contain}.wd-pic.sm img{max-height:190px}.wd-zoom img{min-width:0}}
+@media (max-width:760px){.wd-card{padding:10px;overflow-x:auto}.wd-board{min-width:720px}.wd-tag{font-size:12.5px}.wd-zoom img{min-width:0}}
 .wr-th{flex:none;width:46px;height:46px;border-radius:9px;overflow:hidden;background:var(--sunk);margin-top:-2px}
 .wr-th img{width:100%;height:100%;object-fit:cover;display:block}
 .wr-ebtn{font:inherit;font-size:12px;font-weight:700;padding:2px 10px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);cursor:pointer;margin-left:4px}
@@ -4189,12 +4190,14 @@ function wdHtml(){
   wdGroups(d).forEach(g=>{
     const name = g.head ? wrTx(g.head.t).trim() : "Design";
     if (g.head) { const t = /^■/.test(name) ? "h1" : "h2"; h += t==="h1" ? '<h3 class="wd-h1">'+html(g.head.t)+'</h3>' : '<h4 class="wd-h2">'+html(g.head.t)+'</h4>'; }
-    g.texts.forEach(c=>{ h += '<p class="wd-t">'+html(c.t)+'</p>'; });
+    /* 짧은 글(그림 이름표)은 시트처럼 그림 곁에, 긴 글은 그림 위에 */
+    const tag = g.pics.length ? g.texts.filter(c=>wrTx(c.t).trim().length <= 30 && !/\n/.test(wrTx(c.t).trim())) : [];
+    g.texts.filter(c=>!tag.includes(c)).forEach(c=>{ h += '<p class="wd-t">'+html(c.t)+'</p>'; });
     if (!g.pics.length) return;
-    const x0 = Math.min(...g.pics.map(p=>p.x)), y0 = Math.min(...g.pics.map(p=>p.y)), W = Math.max(...g.pics.map(p=>p.x+p.w))-x0, H = Math.max(...g.pics.map(p=>p.y+p.h))-y0;
+    const tw = c => [...wrTx(c.t).trim()].reduce((n,k)=>n+(k.charCodeAt(0)>255?15:8.5), 6), box = g.pics.concat(tag.map(c=>({ x:c.x, y:c.y, w:tw(c), h:24 })));
+    const x0 = Math.min(...box.map(p=>p.x)), y0 = Math.min(...box.map(p=>p.y)), W = Math.max(...box.map(p=>p.x+p.w))-x0, H = Math.max(...box.map(p=>p.y+p.h))-y0;
     const pc = (v,b) => (v/b*100).toFixed(3)+"%";
-    h += '<div class="wd-card"><div class="wd-board" style="aspect-ratio:'+W+'/'+H+';max-width:'+Math.round(W*1.1)+'px">'+g.pics.map((p,n)=>
-      '<button type="button" class="wd-pic'+(p.w<W*.35?" sm":"")+'" data-wd="'+p.i+'" style="left:'+pc(p.x-x0,W)+';top:'+pc(p.y-y0,H)+';width:'+pc(p.w,W)+';height:'+pc(p.h,H)+'" aria-label="'+esc(name+" 그림 "+(n+1)+" 크게 보기")+'"><img src="data:'+esc(p.mime)+';base64,'+p.b64+'" alt="'+esc(name+" 그림 "+(n+1))+'"></button>').join("")+'</div></div>';
+    h += '<div class="wd-card"><div class="wd-board" style="aspect-ratio:'+W+'/'+H+';max-width:'+Math.round(W*1.1)+'px">'+g.pics.map((p,n)=>[p.y+p.h, p.x, '<button type="button" class="wd-pic'+(p.w<W*.35?" sm":"")+'" data-wd="'+p.i+'" style="left:'+pc(p.x-x0,W)+';top:'+pc(p.y-y0,H)+';width:'+pc(p.w,W)+';height:'+pc(p.h,H)+'" aria-label="'+esc(name+" 그림 "+(n+1)+" 크게 보기")+'"><img src="data:'+esc(p.mime)+';base64,'+p.b64+'" alt="'+esc(name+" 그림 "+(n+1))+'"></button>']).concat(tag.map(c=>[c.y+24, c.x, '<span class="wd-tag" style="left:'+pc(c.x-x0,W)+';top:'+pc(c.y-y0,H)+'">'+html(c.t)+'</span>'])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]).join("")+'</div></div>';
   });
   return h;
 }
