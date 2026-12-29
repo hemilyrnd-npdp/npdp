@@ -3165,7 +3165,7 @@ function drvRows(q){
   const s = String(q||"").trim().toLowerCase();
   const list = DRV.filter(r=>!s || r[0].toLowerCase().includes(s));
   if (!list.length) return '<div class="drv-empty">‘'+esc(q)+'’에 맞는 제품이 없습니다.</div>';
-  const go = (r,k,word)=>'<a class="drv-go" href="'+DRV_BASE+encodeURIComponent(r[k])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(r[0]+" "+word+" 폴더 열기 (새 탭)")+'">'+word+' 폴더 열기 ↗</a>';
+  const go = (r,k,word)=>'<a class="drv-go" href="'+DRV_BASE+encodeURIComponent(r[k])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(r[0]+" "+word+" 폴더 열기 (새 탭)")+'">'+word+'↗</a>';
   return DRV_CATS.map((cn,ci)=>{
     const g = list.filter(r=>DRV_CAT[DRV.indexOf(r)]===ci);
     if (!g.length) return "";
