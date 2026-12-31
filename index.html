@@ -1049,6 +1049,30 @@ button.wr-k.on{background:color-mix(in srgb,var(--cc) 12%,var(--surface));border
 .drawer:has(.wr-ed){width:min(1080px,96vw)}
 @media (max-width:760px){.wr-e2{grid-template-columns:1fr}.wr-dls .btn{padding:4px 8px}}
 .wr-et input#wr-eno{width:56px;flex:none;text-align:center}
+/* CS 질의응답 */
+.cs-body{flex:1;min-height:0;overflow:auto;padding:2px 4px 28px 2px;display:flex;flex-direction:column;gap:8px}
+.cs-chips{margin:0 0 8px;display:flex;flex-direction:column;gap:8px}.cs-cr{display:flex;gap:12px;align-items:flex-start}.cs-cr>b{flex:none;width:32px;font-size:13px;line-height:32px;color:var(--muted)}.cs-cr>div{display:flex;flex-wrap:wrap;gap:6px}
+.cs-note{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.6}.cs-old{color:#9A6A12;font-weight:700}.cs-at a,.cs-x a{color:var(--accent);font-weight:600}
+@media (max-width:760px){.cs-cr{display:block}.cs-cr>b{display:block;line-height:24px}.cs-cr>div{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.cs-cr .ct-chip{flex:none}}
+.cs-q{width:100%;box-sizing:border-box;height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;font-size:15px;margin:10px 0}
+.cs-q:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cs-it{background:var(--surface);border:1px solid var(--line);border-radius:12px;flex:none}
+.cs-it[open]{border-color:var(--accent)}
+.cs-it summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;gap:12px;align-items:flex-start}
+.cs-it summary::-webkit-details-marker{display:none}
+.cs-it summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+.cs-b{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13.5px;background:var(--accent-soft);color:var(--accent)}
+.cs-t{flex:1;min-width:0}.cs-qq{font-size:15px;font-weight:600;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.cs-it:not([open]) .cs-qq{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.cs-m{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:12.5px;color:var(--muted)}
+.cs-new{color:#fff;background:var(--accent);border-radius:6px;padding:0 7px;font-weight:700}
+.cs-wait{color:#B4483B;font-weight:700}
+.cs-a{display:flex;gap:12px;padding:14px 16px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 12px 12px}
+.cs-a .cs-b{background:var(--fg);color:var(--surface)}
+.cs-at{font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-x{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:12px 0 0;font-size:13px;color:var(--muted)}.cs-x dd{margin:0;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-cp{margin-top:12px}
+.cs-body mark{background:#FFE08A;color:#222;border-radius:3px}
 </style>
 </head>
 <body>
@@ -1342,8 +1366,8 @@ const inflight = {}, dirty = {};
 
 /* 주소: 홈 = BASE, 런칭 완료 = BASE+"archive", 제품 = BASE+"p/<id>"  (예전 #p-<id> 링크도 자동으로 새 주소로 바꿈) */
 const BASE = (()=>{ const b=document.querySelector("base"); if (b) { try { return new URL(b.href).pathname; } catch(e){} }
-  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|tt|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
-const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", wr: BASE+"wr", dp: BASE+"proposal", product: id => BASE+"p/"+encodeURIComponent(id) };
+  const m=location.pathname.match(/^(.*?\/)(?:p\/[^/]+|archive|rm|ct|tt|cs|guide(?:\/erp)?)\/?$/); return m ? m[1] : location.pathname.replace(/[^/]*$/,""); })();
+const URLP = { home: BASE, archive: BASE+"archive", guide: BASE+"guide", guideErp: BASE+"guide/erp", rm: BASE+"rm", ct: BASE+"ct", tt: BASE+"tt", wr: BASE+"wr", cs: BASE+"cs", dp: BASE+"proposal", product: id => BASE+"p/"+encodeURIComponent(id) };
 function routeKey(){
   const h = location.hash.replace(/^#/, "");
   if (h.startsWith("p-")) return {view:"product", pid:h.slice(2), legacy:true};
@@ -1356,6 +1380,7 @@ function routeKey(){
   if (/^ct\/?$/.test(rest)) return {view:"ct"};
   if (/^tt\/?$/.test(rest)) return {view:"tt"};
   if (/^wr\/?$/.test(rest)) return {view:"wr"};
+  if (/^cs\/?$/.test(rest)) return {view:"cs"};
   if (/^(?:proposal|design)\/?$/.test(rest)) return {view:"dp"}; /* 제품 자료. design은 예전 주소 */
   { const g = rest.match(/^guide(?:\/(erp))?\/?$/); if (g) return {view:"guide", doc:g[1]||"npdp"}; }
   return {view:"home", tab:"active"};
@@ -1653,6 +1678,9 @@ function renderTop(r){
     wireAcct(top);
   } else if (r.view==="wr") {
     top.innerHTML = '<div class="brand"><h1>주간 보고</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("wr")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
+    wireAcct(top);
+  } else if (r.view==="cs") {
+    top.innerHTML = '<div class="brand"><h1>CS 질의응답</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch("cs")+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
     wireAcct(top);
   } else if (r.view==="dp") {
     top.innerHTML = '<div class="brand"><h1>NPDP 일정 보드</h1><span class="co">㈜해밀리 상품화본부</span></div>'+appSwitch(r.view)+'<div class="spacer"></div>'+ro+todayTxt+acctHtml();
@@ -3121,7 +3149,7 @@ function render(){
   if (!S.loaded) return;
   const r = route();
   renderTop(r);
-  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="wr") renderWr(); else if (r.view==="dp") renderDrv(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
+  if (r.view==="rm") renderRm(); else if (r.view==="ct") renderCt(); else if (r.view==="tt") renderTt(); else if (r.view==="wr") renderWr(); else if (r.view==="cs") renderCs(); else if (r.view==="dp") renderDrv(); else if (r.view==="guide") renderGuide(r.doc); else if (r.view==="product") renderProduct(r.pid); else renderHome();
 }
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", ()=>{ const r=routeKey(); if (r.legacy) nav(r.view==="product"?URLP.product(r.pid):(r.tab==="done"?URLP.archive:URLP.home), true); });
@@ -3184,7 +3212,7 @@ function appSwitch(cur){
   const L = (u,k,t)=>'<a href="'+u+'"'+(cur===k?' aria-current="page"':'')+'>'+t+'</a>';
   /* 순서: 일정 보드, 제품 자료, 원료 DB, 거래처, 트렌드, 주간 보고 */
   const dr = L(URLP.dp,"dp","제품 자료");
-  return '<nav class="appsw" aria-label="보드 전환">'+L(URLP.home,"home","일정 보드")+dr+L(URLP.rm,"rm","원료 DB")+(S.ctOk||cur==="ct"?L(URLP.ct,"ct","거래처"):"")+L(URLP.tt,"tt","트렌드")+(S.ctOk||cur==="wr"?L(URLP.wr,"wr","주간 보고"):"")+'</nav>';
+  return '<nav class="appsw" aria-label="보드 전환">'+L(URLP.home,"home","일정 보드")+dr+L(URLP.rm,"rm","원료 DB")+(S.ctOk||cur==="ct"?L(URLP.ct,"ct","거래처"):"")+L(URLP.tt,"tt","트렌드")+(S.ctOk||cur==="wr"?L(URLP.wr,"wr","주간 보고"):"")+(S.ctOk||cur==="cs"?L(URLP.cs,"cs","CS"):"")+'</nav>';
 }
 function rmPrep(headers, rows){
   const H = headers.map(h=>String(h||"").trim());
@@ -3903,6 +3931,116 @@ function renderTt(){
   if (!TT.tick) {
     TT.tick = setInterval(()=>{ if (routeKey().view==="tt" && document.visibilityState==="visible") ttLoad(true); }, 10*60e3);
     document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="tt" && document.visibilityState==="visible" && Date.now()-TT.at > 5*60e3) ttLoad(true); });
+  }
+}
+
+/* ---------- CS 질의응답 (BASE+"cs") ----------
+   CS 질의응답 구글 시트를 같은 중계 웹 앱으로 읽는다(action "cs"). 시트는 읽기만 한다. 시트 주소·행 번호 링크는 화면에 두지 않는다.
+   열 이름으로 질문·답변·날짜·분류를 찾으므로 시트에 줄이나 열을 더해도 화면을 고칠 필요가 없다. 고객 개인정보 열은 중계에서 빼고 보낸다. */
+const CS_TAG = [["생식·라이프밀",/생식|라이프밀|뉴밀/],["이뮨푸드",/이뮨/],["휴젠",/휴젠/],["프리맥",/프리맥/],["오메가3",/오메가\s*-?\s*3|EPA/i],["뼈건강·칼슘",/뼈\s?건강|칼마[디니]|칼슘/],["유산균",/유산균/],["비타민",/비타팩|비타민|활력타민|활력비타/],
+  ["홍삼",/홍삼|진생/],["커큐민",/커큐민|강황/],["효모비오틴",/비오틴/],["청율비솔",/청율/],["간건강",/간\s?건강/],["아가리쿠스",/아가리쿠스/],["루테인",/루테인/],["관절",/보스웰리아|관절/],["효소",/효소/],["청신·바나바",/청신|바나바/],["두유",/두유/],["프로틴",/프로틴|단백질쉐이크/],["Dr. 샐러드",/샐러드/]];
+const CS_TOPIC = [["질환·복용약",/암환|암\s?환|유방암|항암|당뇨|혈당|투석|신장|혈압|고지혈|스타틴|갑상선|통풍|수술|간수치|백혈병|약을?\s?(먹|복용)|복용\s?중|환자|환우|질환/],["임산부·어린이",/임산부|임신|수유|유아|어린이|키즈|10살|개월 된/],["알레르기",/알레르기|알러지|우유\s?함유|우유함[량유]/],["이상 반응",/부작용|붓|부어|반점|쓰리|두통|설사|가슴이/],["품질·포장",/클레임|컴플레인|팽창|부풀|곰팡이|냄새|포장|변색/]];
+const CS = { list:null, at:0, loading:false, err:null, q:"", tab:"", tag:"", wait:false, shown:60, tick:null, hid:[] };
+const CS_ERR = { cs_denied:"CS 질의응답은 상품화본부 4인만 볼 수 있습니다. 필요한 내용은 상품화본부에 문의해 주세요.",
+  not_member:"CS 질의응답을 볼 권한이 없습니다. NPDP 멤버 명단에 있는 계정으로 로그인했는지 확인해 주세요.",
+  bad_token:"로그인 정보가 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", no_token:"로그인 정보를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.",
+  old_relay:"CS 연결을 준비하고 있습니다. 중계 웹 앱이 새 판으로 배포되면 이 화면에 바로 나타납니다." };
+function csDate(s){
+  const m = String(s||"").match(/(\d{4}|\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/) || String(s||"").match(/^(20\d{2})(\d{2})(\d{2})(?!\d)/);
+  return m ? (m[1].length===2?"20"+m[1]:m[1])+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0") : "";
+}
+function csPrep(tabs){
+  const out = [], old = Date.now()-365*864e5;
+  (tabs||[]).forEach(t=>{
+    const H = t.headers, used = new Set();
+    const find = (...res) => { for (const re of res) { const i = H.findIndex((h,k)=>!used.has(k) && re.test(h)); if (i>=0) { used.add(i); return i; } } return -1; };
+    const a = find(/^(A|answer)$/i, /답변\s*내용/, /^(답변|응답|회신|답)$/, /^(답변|응답|회신)(?!.*(일|자|여부|상태|시간))/, /처리\s*내용/);
+    const q = find(/^(Q|question)$/i, /(질의|질문|문의)\s*내용/, /^(질의|질문|문의)(\s*사항)?$/, /^(질의|질문|문의)(?!.*(일|자|유형|구분|경로|채널|여부|시간))/, /내용/, /제목/);
+    const d = find(/(접수|문의|질의|질문|등록|작성).*(일|자|날짜)/, /날짜|일자|일시|^일$/);
+    if (q<0) return;
+    const c1 = find(/구분|유형|분류|카테고리/);
+    const rows = t.rows.map(r=>{ const v = i => i<0 ? "" : String(r[i+1]||"").trim(); return { r, v, date:csDate(v(d)) }; });
+    let next = "";   /* 날짜 칸이 빈 줄: 바로 아래 날짜보다 늦을 수 없다(시트는 오래된 순). 오래된 답변 표시에만 쓴다 */
+    for (let i=rows.length-1;i>=0;i--) { if (rows[i].date) next = rows[i].date; rows[i].lim = next; }
+    rows.forEach(({r,v,date,lim})=>{
+      if (!v(q) && !v(a)) return;
+      const src = v(d) && !date ? v(d).replace(/\s+/g," ") : "";   /* 날짜 칸에 적은 문의처 */
+      const ex = H.map((h,i)=>[h,v(i)]).filter((x,i)=>!used.has(i) && x[1] && !/^(no\.?|번호|순번|#)$/i.test(x[0]));
+      const hit = (L,s) => L.filter(x=>x[1].test(s)).map(x=>x[0]), body = v(q)||v(a);
+      let tags = hit(CS_TAG, body); if (!tags.length) tags = hit(CS_TAG, v(a).slice(0,160));
+      out.push({ key:t.tab+"|"+r[0], n:r[0], tab:t.tab, q:v(q), a:v(a), date, src, cat:v(c1).split("\n")[0], prods:tags, tags:tags.concat(hit(CS_TOPIC, body)), old:!!lim && Date.parse(lim+"T00:00:00+09:00")<old, ex, hay:(t.tab+" "+date+" "+r.slice(1).join(" ")).toLowerCase() });
+    });
+  });
+  return out.reverse();   /* 시트 아래쪽(최신)부터 */
+}
+async function csLoad(force){
+  if (S.ctOk === undefined) return;   /* 로그인 확인 중 */
+  if (!S.ctOk) { CS.list = null; CS.err = "cs_denied"; csDraw(); return; }
+  if (typeof RM_RELAY === "undefined" || !RM_RELAY) { CS.err = "old_relay"; csDraw(); return; }
+  if (CS.loading || (CS.list && !force && Date.now()-CS.at < 5*60e3)) return;
+  CS.loading = true; csStatus();
+  try {
+    const tok = await (window.npdpIdToken ? window.npdpIdToken() : Promise.reject(new Error("no_token")));
+    const res = await fetch(RM_RELAY, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ idToken:tok, action:"cs" }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.detail==="cs_setup" ? "old_relay" : (j.error || "server_error"));
+    if (j.kind !== "cs") throw new Error("old_relay");
+    CS.list = csPrep(j.tabs); CS.hid = j.hiddenCols||[]; CS.at = Date.now(); CS.err = null;
+  } catch(e) { CS.err = String(e && e.message || e); }
+  CS.loading = false;
+  if (routeKey().view==="cs") csDraw();
+}
+function csStatus(){
+  const m = document.getElementById("cs-meta"); if (!m) return;
+  m.textContent = CS.loading ? "질의응답을 불러오는 중…" : CS.list ? ("시트 기준 "+new Date(CS.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 불러옴 · 5분마다 자동 갱신"+(CS.err?" · 방금 갱신은 실패해 이전 내용을 보여 줍니다":"")) : "";
+}
+const csNew = d => d && (Date.now()-Date.parse(d+"T00:00:00+09:00")) < 7*864e5;
+function csHit(){
+  const k = CS.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return CS.list.filter(o=>(!CS.tab||o.tab===CS.tab) && (!CS.tag||o.tags.includes(CS.tag)) && (!CS.wait||!o.a) && k.every(x=>o.hay.includes(x)));
+}
+function csMark(s){
+  let h = esc(s); const k = CS.q.split(/\s+/).filter(x=>x.length>1).map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  return k.length ? h.replace(new RegExp("("+k.join("|")+")(?![^&<]*;)","gi"),"<mark>$1</mark>") : h;
+}
+const csBody = s => String(s).split(/(https?:\/\/\S+)/).map((x,i)=>i%2 ? '<a href="'+esc(x)+'" target="_blank" rel="noopener noreferrer">링크 열기 ↗</a>' : csMark(x)).join("");
+function csDrawList(){
+  const b = document.getElementById("cs-list"); if (!b) return; const v = csHit();
+  document.getElementById("cs-n").textContent = v.length+"건";
+  b.innerHTML = v.length ? v.slice(0,CS.shown).map(o=>'<details class="cs-it" data-k="'+esc(o.key)+'"><summary><span class="cs-b">Q</span><span class="cs-t"><span class="cs-qq">'+csMark(o.q||"(질문 칸이 비어 있음)")+'</span><span class="cs-m">'+
+      (csNew(o.date)?'<span class="cs-new">새 글</span>':'')+(o.a?'':'<span class="cs-wait">답변 없음</span>')+(o.old&&o.a?'<span class="cs-old">1년 지난 답변</span>':'')+[o.date||"날짜 미기재",o.src,o.cat].concat(o.tags.slice(0,4)).filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join("")+'</span></span></summary>'+
+      '<div class="cs-a"><span class="cs-b">A</span><div class="cs-t"><div class="cs-at">'+(o.a?csBody(o.a):"아직 답변이 적혀 있지 않습니다.")+'</div>'+
+      (o.ex.length?'<dl class="cs-x">'+o.ex.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+csBody(x[1])+'</dd>').join("")+'</dl>':'')+(o.a?'<button type="button" class="btn ghost cs-cp">답변 복사</button>':'')+'</div></div></details>').join("")+
+      (v.length>CS.shown?'<button type="button" class="btn ghost" id="cs-more">더 보기 ('+(v.length-CS.shown)+'건)</button>':'')
+    : '<div class="ct-empty"><div class="ct-big">🔍</div>찾는 질의응답이 없습니다.<p>검색어를 줄이거나 분류를 전체로 바꿔 보세요.</p></div>';
+}
+function csDraw(){
+  const main = document.getElementById("main"); if (!main) return;
+  if (!CS.list) { main.innerHTML = '<div class="ct"><div class="ct-empty">'+(CS.err?esc(CS_ERR[CS.err]||"CS 질의응답을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요."):"질의응답을 불러오는 중…")+(CS.err&&CS.err!=="cs_denied"?'<p><button type="button" class="btn" id="cs-retry">다시 불러오기</button></p>':'')+'</div></div>';
+    main.querySelector("#cs-retry")?.addEventListener("click",()=>csLoad(true)); return; }
+  if (!document.getElementById("cs-root")) {
+    main.innerHTML = '<div class="ct" id="cs-root"><div class="ct-top"><div class="rm-head"><h2>CS 질의응답</h2><span class="rm-meta" id="cs-meta"></span><span class="spacer"></span><strong class="num" id="cs-n"></strong></div>'+
+      '<input class="cs-q" id="cs-q" type="search" placeholder="질문·답변·제품명 검색" aria-label="CS 질의응답 검색" autocomplete="off"><div class="cs-chips" id="cs-chips"></div><p class="cs-note">내부 참고용입니다. 고객에게 다시 쓰기 전에 최신 제품 표시사항과 인정된 기능성 문구를 확인해 주세요. 예전 제품명이나 바뀐 배합이 남아 있을 수 있습니다.</p></div><div class="cs-body" id="cs-list"></div></div>';
+    const q = main.querySelector("#cs-q"); q.value = CS.q; q.addEventListener("input",()=>{ CS.q = q.value; CS.shown = 60; csDrawList(); });
+    main.querySelector("#cs-root").addEventListener("click",e=>{
+      const c = e.target.closest("[data-cst],[data-csg],[data-csw]"); if (c) { if (c.dataset.cst!==undefined) { CS.tab = CS.tab===c.dataset.cst?"":c.dataset.cst; CS.tag=""; } else if (c.dataset.csg!==undefined) CS.tag = CS.tag===c.dataset.csg?"":c.dataset.csg; else CS.wait = !CS.wait; CS.shown = 60; csDraw(); return; }
+      if (e.target.id==="cs-more") { CS.shown += 60; csDrawList(); return; }
+      const b = e.target.closest(".cs-cp"); if (b) { const o = CS.list.find(x=>x.key===b.closest(".cs-it").dataset.k); navigator.clipboard.writeText(o.a).then(()=>{ b.textContent = "복사했습니다"; setTimeout(()=>b.textContent="답변 복사",1500); }).catch(()=>{ b.textContent = "복사하지 못했습니다"; }); }
+    });
+  }
+  const L = CS.list.filter(o=>!CS.tab||o.tab===CS.tab), num = k => L.filter(o=>o.tags.includes(k)).length;
+  const tb = [...new Set(CS.list.map(o=>o.tab))], w = L.filter(o=>!o.a).length;
+  const chip = (at,k,n,on) => '<button type="button" class="ct-chip'+(on?" on":"")+'" '+at+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(k||"답변 없음")+' <span class="num">'+n+'</span></button>';
+  const row = (t,h) => h ? '<div class="cs-cr"><b>'+t+'</b><div>'+h+'</div></div>' : '';
+  const set = X => X.map(x=>[x[0],num(x[0])]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>chip("data-csg",x[0],x[1],CS.tag===x[0])).join("");
+  document.getElementById("cs-chips").innerHTML = (tb.length>1?row("탭",tb.map(x=>chip("data-cst",x,CS.list.filter(o=>o.tab===x).length,CS.tab===x)).join("")):"")+row("내용",set(CS_TOPIC)+(w?chip("data-csw","",w,CS.wait):""))+row("제품",set(CS_TAG));
+  csStatus(); csDrawList();
+}
+function renderCs(){
+  csDraw(); csLoad(false);
+  if (!CS.tick) {
+    CS.tick = setInterval(()=>{ if (routeKey().view==="cs" && document.visibilityState==="visible" && !document.querySelector(".cs-it[open]")) csLoad(true); }, 5*60e3);
+    document.addEventListener("visibilitychange", ()=>{ if (routeKey().view==="cs" && document.visibilityState==="visible" && Date.now()-CS.at > 2*60e3 && !document.querySelector(".cs-it[open]")) csLoad(true); });
   }
 }
 
